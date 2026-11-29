@@ -1,0 +1,110 @@
+# Nuevo Mundo Musical
+
+Tienda en línea de instrumentos musicales con taller propio. Versión de muestra: catálogo,
+precios, marcas, sede e historia son **de ejemplo** y viven en `lib/` hasta conectar el panel.
+
+```bash
+npm run dev      # http://localhost:3003
+npm run build
+```
+
+Next.js 15 (App Router) · Tailwind CSS v4 (tokens en `app/globals.css`) · Framer Motion · Lucide.
+
+## Páginas
+
+| Ruta | Qué es |
+|------|--------|
+| `/` | Inicio: portada tipo afiche con el instrumento destacado, familias en forma de teclado, vitrina, kits, marcas, taller, historia y sede |
+| `/catalogo?familia=&kits=1` | Listado con filtros (existencia, nivel, marca, precio, kits, zurdos), orden y guía «Cómo elegir» por familia |
+| `/producto/[slug]` | Ficha: acabados o tamaños como variantes, existencias, ficha técnica, qué incluye, «Completa tu equipo» |
+| `/taller` | Servicios con precio mínimo, proceso y orden de taller que se paga en la página |
+| `/taller/orden/[code]` | Seguimiento de la orden: historial, cotizaciones adicionales y precio final |
+| `/nosotros` | Historia (línea de tiempo en pentagrama), valores y sede |
+| `/contacto`, `/ayuda` | Contacto; envíos, garantía, cambios y pagos |
+| `/checkout` | Datos, entrega (envío o recogida) y resumen. El pago con Wompi aún no está conectado |
+
+## Dónde está cada cosa
+
+- `lib/site.ts`: datos de la tienda, sede, regla de envío, WhatsApp. `lib/catalog.ts`: familias y productos.
+  `lib/workshop.ts` y `lib/story.ts`: taller e historia. Todo marcado «EJEMPLO».
+- `components/art/InstrumentArt.tsx`: ilustraciones de línea que hacen de foto de producto. El color del
+  acabado elegido tiñe el instrumento. Se reemplazan por fotos reales.
+- `components/sections/Hero.tsx`: portada tipo afiche. Titular que sube renglón a renglón, disco de latón con
+  el instrumento encima (capas que se mueven con el cursor y giran con el scroll), sello giratorio, etiqueta
+  colgada con acabados y compra, pentagrama que se comba al pasar el cursor y cinta inclinada con las familias.
+- `components/stage/`: `HeroStage` guarda el instrumento destacado y `PlayerDock` es la barra inferior con
+  forma de reproductor que aparece al dejar la portada (la ficha de producto la reutiliza como barra de compra).
+- `components/ui/VibratingString.tsx`: la cuerda que vibra (subrayados y enlaces del menú).
+  `Equalizer.tsx`: barras de ecualizador.
+- `components/sections/KeysNav.tsx`: familias como teclas de piano. `ScoreTimeline.tsx`: historia como partitura.
+  `Story.tsx`: disco de vinilo con el emblema.
+- `lib/sound.tsx`: sonido opcional (Web Audio, sin archivos). Apagado por defecto; se enciende en el menú.
+- `components/cart/`: carrito en `localStorage` (`nmm_cart`) y panel lateral con barra de envío gratis.
+- Logo: `logo.jpeg` es el original del cliente (una captura). `public/brand/emblema.png` es el emblema
+  recortado y se usa como máscara CSS (`.emblem`); el nombre va en tipografía. Falta el logo en vector.
+
+## Taller: se vende en la página
+
+El taller no se cierra por WhatsApp: la orden se arma y se paga en el sitio, para que la venta quede
+registrada y genere comisión. WhatsApp queda solo para preguntas.
+
+1. **`/taller` → «Arma tu orden»** (`components/sections/WorkshopOrderBuilder.tsx`): servicio con su
+   **precio mínimo** (`lib/workshop.ts`), datos del instrumento y cómo llega (sede, desde Colombia o
+   desde otro país). «Añadir al pedido» lo manda al carrito como orden de taller (`nmm_taller` en
+   `localStorage`) y se paga en `/checkout` junto con lo demás.
+2. **`/taller/orden/[code]`** (ejemplo: `NMM-T-0042`, datos en `lib/workshop-orders.ts`): seguimiento con
+   el historial (pago, guía, recepción, diagnóstico), las **cotizaciones adicionales** que el cliente
+   acepta y paga o rechaza, y la cuenta hasta el precio final.
+3. **Comisión:** la base son solo los cargos `service`. Los cargos `shipping` (ida y regreso) se trasladan
+   a la transportadora y **no generan comisión**. Por eso cada línea lleva su `kind`.
+
+### Envíos (Envia.com)
+
+`components/sections/ShippingQuote.tsx` cotiza ida y regreso, **siempre en pesos** (es la moneda de Wompi).
+**Solo cotiza** (`POST /ship/rate/`), que no descuenta saldo: el sitio no genera guías ni recolecciones.
+
+- `lib/envia.ts` (solo servidor) y `app/api/envios/cotizar/route.ts` (máx. 8 consultas por minuto por IP).
+  El token va en `.env.local` (`ENVIA_API_TOKEN`, ver `.env.example`) y nunca llega al navegador.
+- Nacional: ciudad de una lista con buscador (`lib/co-cities.ts`). Envia identifica cada ciudad por su código
+  DANE (Bogotá = `11001000`) en `city` y `postalCode`. Internacional: país + código postal; ciudad y estado
+  salen de `geocodes.envia.com`. El origen del taller está en `site.workshopOrigin` (de ejemplo).
+- Cajas estimadas por instrumento en `PACKAGES`; países ofrecidos en `lib/ship-countries.ts`.
+- En sandbox las tarifas no son reales (Servientrega e Interrapidísimo devuelven $290–$430; FedEx hacia
+  Colombia, valores absurdos) y la página lo avisa. Coordinadora no cotiza por la API; cada transportadora
+  tiene 6 s para responder.
+- No resuelve la aduana: la importación temporal para reparación se define con el cliente y la transportadora.
+
+### Lo que el backend necesita para esto
+
+- Orden de taller con **cargos** (`service` / `shipping`, estado pagado / por decidir / rechazado) y **eventos**.
+- Cotización adicional creada desde el panel, con pago por Wompi desde la página de la orden.
+- Comisión calculada sobre los cargos `service` pagados, sin los `shipping`.
+- Generar la guía de Envia desde el panel al confirmarse el pago (eso sí descuenta saldo).
+
+## Despliegue (AWS Amplify)
+
+`amplify.yml` usa Node 22 y escribe las variables de servidor en `.env.production` antes del build.
+
+| Variable en Amplify | Para qué | Obligatoria |
+|---|---|---|
+| `ENVIA_API_TOKEN` | Token de **pruebas** de Envia. Sin ella el sitio se publica igual y la cotización queda apagada | No |
+| `ENVIA_API_URL`, `ENVIA_QUERIES_URL` | Por defecto, las de pruebas (`api-test` / `queries-test`) | No |
+| `NEXT_PUBLIC_SITE_URL` | Dominio propio; si falta se usa el de Amplify | No |
+
+Candados de la versión de muestra:
+
+- El sitio **solo cotiza** en Envia; no existe código que genere guías, recolecciones ni cancelaciones.
+- Solo habla con el entorno de pruebas: con una URL de producción la cotización se apaga sola
+  (`enviaReady()` en `lib/envia.ts`), salvo `ENVIA_ALLOW_LIVE=1`.
+- El pago con Wompi no está conectado: ningún botón cobra.
+- `app/robots.ts` y `robots` en `app/layout.tsx` impiden que los buscadores indexen los datos de ejemplo.
+  Quitarlos al publicar la tienda real.
+- `.env.local` y `.env.production` están en `.gitignore`: el token no se sube al repositorio.
+
+## Pendiente para salir a producción
+
+1. Crear la empresa en el panel y conectar el catálogo real por el Storefront API (`X-Tenant-Key` vía proxy BFF, como en `ethra-sport-nextjs`).
+2. Conectar el checkout a `POST /storefront/payments/intent` y a Wompi; página de resultado.
+3. Fotos reales de producto, datos de la sede, historia y políticas definitivas.
+4. Formulario de contacto hacia el panel (hoy abre WhatsApp con el mensaje escrito). Órdenes de taller reales.
+5. El backend no tiene todavía marca como dato del producto, atributos filtrables (nivel, zurdo) ni recogida en sede en el pedido.

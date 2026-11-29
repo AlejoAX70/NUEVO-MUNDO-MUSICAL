@@ -1,0 +1,38 @@
+version: 1
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - nvm install 22 && nvm use 22
+        - node -v
+        - npm ci --cache .npm --prefer-offline
+    build:
+      commands:
+        # Amplify no pasa sus variables al runtime SSR: las de servidor hay que escribirlas
+        # en .env.production antes del build (el archivo no llega al navegador).
+        #
+        # ENVIA_API_TOKEN es OPCIONAL. Sin ella el sitio se publica igual y la cotización de
+        # envíos responde «no está activa». El sitio solo COTIZA (no genera guías ni gasta
+        # saldo) y solo habla con el entorno de pruebas de Envia: ver lib/envia.ts.
+        - |
+          if [ -n "$ENVIA_API_TOKEN" ]; then
+            echo "ENVIA_API_TOKEN=$ENVIA_API_TOKEN" >> .env.production
+            echo "ENVIA_API_URL=${ENVIA_API_URL:-https://api-test.envia.com}" >> .env.production
+            echo "ENVIA_QUERIES_URL=${ENVIA_QUERIES_URL:-https://queries-test.envia.com}" >> .env.production
+            echo "Envia: cotización activa (${ENVIA_API_URL:-https://api-test.envia.com})"
+          else
+            echo "Envia: sin token, la cotización de envíos queda apagada"
+          fi
+          # Sin dominio propio: usar el de Amplify (https://<rama>.<app-id>.amplifyapp.com)
+          if [ -z "$NEXT_PUBLIC_SITE_URL" ] && [ -n "$AWS_APP_ID" ]; then
+            echo "NEXT_PUBLIC_SITE_URL=https://$AWS_BRANCH.$AWS_APP_ID.amplifyapp.com" >> .env.production
+          fi
+        - npm run build
+  artifacts:
+    baseDirectory: .next
+    files:
+      - "**/*"
+  cache:
+    paths:
+      - .npm/**/*
+      - .next/cache/**/*

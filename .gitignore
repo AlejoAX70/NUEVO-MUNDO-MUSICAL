@@ -1,0 +1,9 @@
+node_modules
+.next
+.npm
+.env
+.env.local
+.env.production
+.env*.local
+.DS_Store
+tsconfig.tsbuildinfo

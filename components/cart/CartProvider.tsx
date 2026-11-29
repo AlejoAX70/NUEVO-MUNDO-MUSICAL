@@ -1,0 +1,155 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { getProduct, type Product, type Variant } from "@/lib/catalog";
+import { useSound } from "@/lib/sound";
+
+export interface CartLine {
+  slug: string;
+  variantId: string;
+  qty: number;
+}
+
+export interface ResolvedLine extends CartLine {
+  product: Product;
+  variant: Variant;
+  total: number;
+}
+
+/** Línea de una orden de taller. Solo las de `service` cuentan para la comisión; los envíos no. */
+export interface WorkshopLine {
+  kind: "service" | "shipping";
+  title: string;
+  detail: string;
+  amount: number;
+}
+
+/** Orden de taller armada en /taller, pendiente de pago */
+export interface WorkshopDraft {
+  serviceId: string;
+  instrument: string;
+  model: string;
+  problem: string;
+  lines: WorkshopLine[];
+}
+
+interface CartContext {
+  workshop: WorkshopDraft | null;
+  setWorkshop: (draft: WorkshopDraft | null) => void;
+  workshopTotal: number;
+  /** Productos + orden de taller */
+  total: number;
+  lines: ResolvedLine[];
+  count: number;
+  subtotal: number;
+  open: boolean;
+  setOpen: (v: boolean) => void;
+  add: (slug: string, variantId: string, qty?: number) => void;
+  setQty: (slug: string, variantId: string, qty: number) => void;
+  remove: (slug: string, variantId: string) => void;
+  clear: () => void;
+}
+
+const Ctx = createContext<CartContext | null>(null);
+const KEY = "nmm_cart";
+const WORKSHOP_KEY = "nmm_taller";
+const MAX = 10;
+
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [raw, setRaw] = useState<CartLine[]>([]);
+  const [workshop, setWorkshopState] = useState<WorkshopDraft | null>(null);
+  const [ready, setReady] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { chord } = useSound();
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+      if (Array.isArray(saved)) setRaw(saved);
+      const draft = JSON.parse(localStorage.getItem(WORKSHOP_KEY) ?? "null");
+      if (draft && Array.isArray(draft.lines)) setWorkshopState(draft);
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(raw));
+      if (workshop) localStorage.setItem(WORKSHOP_KEY, JSON.stringify(workshop));
+      else localStorage.removeItem(WORKSHOP_KEY);
+    } catch {}
+  }, [raw, workshop, ready]);
+
+  const setWorkshop = useCallback(
+    (draft: WorkshopDraft | null) => {
+      setWorkshopState(draft);
+      if (draft) {
+        setOpen(true);
+        chord([0, 4, 7, 12]);
+      }
+    },
+    [chord]
+  );
+
+  const add = useCallback(
+    (slug: string, variantId: string, qty = 1) => {
+      setRaw((prev) => {
+        const i = prev.findIndex((l) => l.slug === slug && l.variantId === variantId);
+        if (i === -1) return [...prev, { slug, variantId, qty: Math.min(qty, MAX) }];
+        return prev.map((l, j) => (j === i ? { ...l, qty: Math.min(l.qty + qty, MAX) } : l));
+      });
+      setOpen(true);
+      chord([0, 4, 7, 12]);
+    },
+    [chord]
+  );
+
+  const setQty = useCallback((slug: string, variantId: string, qty: number) => {
+    setRaw((prev) =>
+      prev.map((l) => (l.slug === slug && l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(qty, MAX)) } : l))
+    );
+  }, []);
+
+  const remove = useCallback((slug: string, variantId: string) => {
+    setRaw((prev) => prev.filter((l) => !(l.slug === slug && l.variantId === variantId)));
+  }, []);
+
+  const clear = useCallback(() => {
+    setRaw([]);
+    setWorkshopState(null);
+  }, []);
+
+  const value = useMemo<CartContext>(() => {
+    const lines = raw.flatMap<ResolvedLine>((l) => {
+      const product = getProduct(l.slug);
+      const variant = product?.variants.find((v) => v.id === l.variantId);
+      return product && variant ? [{ ...l, product, variant, total: product.price * l.qty }] : [];
+    });
+    const subtotal = lines.reduce((n, l) => n + l.total, 0);
+    const workshopTotal = workshop?.lines.reduce((n, l) => n + l.amount, 0) ?? 0;
+    return {
+      workshop,
+      setWorkshop,
+      workshopTotal,
+      total: subtotal + workshopTotal,
+      lines,
+      count: lines.reduce((n, l) => n + l.qty, 0) + (workshop ? 1 : 0),
+      subtotal,
+      open,
+      setOpen,
+      add,
+      setQty,
+      remove,
+      clear,
+    };
+  }, [raw, workshop, setWorkshop, open, add, setQty, remove, clear]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useCart fuera de CartProvider");
+  return ctx;
+}
