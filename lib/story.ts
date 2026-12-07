@@ -3,7 +3,7 @@ import { site } from "./site";
 /** Historia de EJEMPLO: hitos inventados para maquetar la línea de tiempo */
 export const milestones = [
   { year: String(site.foundedYear), title: "Un local y seis guitarras", text: "Abrimos con un mostrador, seis guitarras colgadas y un banco de trabajo al fondo." },
-  { year: "2005", title: "El taller crece", text: "El banco del fondo se vuelve taller: llegan los vientos y los acordeones." },
+  { year: "2005", title: "El taller crece", text: "El banco del fondo se vuelve taller: llegan las restauraciones y la electrónica." },
   { year: "2014", title: "Segunda generación", text: "La familia sigue en el mostrador y suma teclados, percusión y audio." },
   { year: "2020", title: "Clases por videollamada", text: "Aprendimos a asesorar a distancia y a enviar instrumentos a todo el país." },
   { year: "Hoy", title: "La tienda en línea", text: "El mismo consejo de siempre, ahora también desde tu casa." },

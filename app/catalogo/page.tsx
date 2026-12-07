@@ -5,7 +5,7 @@ import { getFamily } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   title: "Instrumentos",
-  description: "Guitarras, teclados, percusión, vientos, acordeones y accesorios. Filtra por nivel, marca y precio.",
+  description: "Guitarras, bajos, baterías, audio, teclados y accesorios.",
 };
 
 export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ familia?: string; kits?: string }> }) {
@@ -14,9 +14,9 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader
-        eyebrow={kits ? "Empieza a tocar" : "Catálogo"}
-        title={kits ? "Kits para empezar" : (family?.label ?? "Todos los instrumentos")}
-        intro={kits ? "Instrumento y accesorios en una sola compra, calibrados en el taller." : (family?.blurb ?? "Todo sale revisado de nuestro taller. Filtra por nivel, marca o precio, o escríbenos y te ayudamos a elegir.")}
+        eyebrow={kits ? "Paquetes" : "Catálogo"}
+        title={kits ? "Combo Musical" : (family?.label ?? "Todos los instrumentos")}
+        intro={kits ? "Instrumento y accesorios en una sola compra, calibrados en el taller." : (family?.blurb ?? "Todo sale revisado de nuestro taller. Filtra por precio, o escríbenos y te ayudamos a elegir.")}
       />
       <CatalogView key={`${family?.id ?? "todo"}-${kits ?? ""}`} initialFamily={family?.id} initialKits={!!kits} />
     </>

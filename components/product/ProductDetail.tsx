@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Equalizer } from "@/components/ui/Equalizer";
 import { Reveal } from "@/components/ui/Reveal";
-import { firstAvailable, getFamily, getProduct, LEVELS, type Product } from "@/lib/catalog";
+import { firstAvailable, getFamily, getProduct, type Product } from "@/lib/catalog";
 import { discountPercent, formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
 import { site, whatsappLink } from "@/lib/site";
@@ -94,7 +94,7 @@ export function ProductDetail({ product }: { product: Product }) {
                 <div className="absolute left-5 top-5 flex flex-col items-start gap-2">
                   {off > 0 && <span className="rounded-full bg-ink px-3 py-1 text-xs font-semibold text-bone">−{off}%</span>}
                   {product.isNew && <span className="rounded-full bg-bone px-3 py-1 text-xs font-semibold text-ink">Nuevo</span>}
-                  {product.isKit && <span className="rounded-full bg-brass px-3 py-1 text-xs font-semibold text-night">Kit completo</span>}
+                  {product.isKit && <span className="rounded-full bg-brass px-3 py-1 text-xs font-semibold text-night">Combo</span>}
                 </div>
                 {product.hasDemo && (
                   <span className="absolute bottom-5 left-5 inline-flex items-center gap-2 rounded-full bg-bone px-3.5 py-2 text-xs font-medium text-ink shadow-soft">
@@ -226,10 +226,11 @@ export function ProductDetail({ product }: { product: Product }) {
                 )}
               </ul>
 
-              <div className="mt-5 flex flex-wrap gap-2 text-xs">
-                <span className="rounded-full border border-ink/15 px-3 py-1.5">Nivel: {LEVELS.find((l) => l.id === product.level)?.label}</span>
-                {product.leftHanded && <span className="rounded-full border border-ink/15 px-3 py-1.5">Para zurdos</span>}
-              </div>
+              {product.leftHanded && (
+                <div className="mt-5 flex flex-wrap gap-2 text-xs">
+                  <span className="rounded-full border border-ink/15 px-3 py-1.5">Para zurdos</span>
+                </div>
+              )}
             </div>
           </div>
         </Container>

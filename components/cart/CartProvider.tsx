@@ -22,6 +22,8 @@ export interface WorkshopLine {
   title: string;
   detail: string;
   amount: number;
+  /** Sin precio fijo: el taller lo cotiza después de revisar el instrumento */
+  quoted?: boolean;
 }
 
 /** Orden de taller armada en /taller, pendiente de pago */

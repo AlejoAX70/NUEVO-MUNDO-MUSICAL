@@ -10,9 +10,9 @@ import { EASE, viewportOnce } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 
 /** Do mayor desde Do: una nota por tecla */
-const SCALE = [3, 5, 7, 8, 10, 12, 14, 15];
-/** Teclas negras: después de Do, Re, Fa, Sol y La */
-const BLACK_AFTER = [0, 1, 3, 4, 5];
+const SCALE = [3, 5, 7, 8, 10, 12];
+/** Teclas negras: después de Do, Re, Fa y Sol */
+const BLACK_AFTER = [0, 1, 3, 4];
 
 /** Las familias de instrumentos como un teclado: cada tecla baja al tocarla. */
 export function KeysNav() {
@@ -21,7 +21,7 @@ export function KeysNav() {
     <section id="familias" className="relative bg-bone py-20 lg:py-28">
       <Container>
         <div>
-          <SectionHeading eyebrow="¿Qué quieres tocar?" title="Elige por instrumento" intro="Ocho familias, una tecla para cada una. Si enciendes el sonido en el menú, suenan." />
+          <SectionHeading eyebrow="¿Qué quieres tocar?" title="Elige por instrumento" intro="Seis familias, una tecla para cada una. Si enciendes el sonido en el menú, suenan." />
         </div>
 
         <motion.div
@@ -36,7 +36,7 @@ export function KeysNav() {
           </span>
           <span aria-hidden className="absolute right-6 top-4 size-2 rounded-full bg-brass shadow-glow" />
 
-          <ul className="relative grid grid-cols-2 gap-1 sm:grid-cols-4 lg:grid-cols-8">
+          <ul className="relative grid grid-cols-2 gap-1 sm:grid-cols-3 lg:grid-cols-6">
             {families.map((f, i) => (
               <motion.li
                 key={f.id}
@@ -57,7 +57,7 @@ export function KeysNav() {
             ))}
             {/* Teclas negras (decorativas) */}
             {BLACK_AFTER.map((i) => (
-              <li key={`b${i}`} aria-hidden className="pointer-events-none absolute top-0 hidden h-24 w-[5.2%] -translate-x-1/2 rounded-b-lg bg-night shadow-[0_5px_0_0_rgb(0_0_0/0.5)] lg:block" style={{ left: `${((i + 1) / 8) * 100}%` }} />
+              <li key={`b${i}`} aria-hidden className="pointer-events-none absolute top-0 hidden h-24 w-[6.5%] -translate-x-1/2 rounded-b-lg bg-night shadow-[0_5px_0_0_rgb(0_0_0/0.5)] lg:block" style={{ left: `${((i + 1) / 6) * 100}%` }} />
             ))}
           </ul>
         </motion.div>

@@ -13,7 +13,7 @@ export function Workshop() {
     <section className="bg-cream py-20 lg:py-28">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading eyebrow="Taller de instrumentos" title="También los cuidamos y los reparamos" intro="Calibración, cambio de cuerdas, ajuste de trastes, electrónica y mantenimiento de vientos. Lo trae quien lo compró aquí y quien no." />
+          <SectionHeading eyebrow="Taller de instrumentos" title="Todo el tiempo del mundo para tu instrumento" intro="Calibramos, reparamos y restauramos tu instrumento: calibración, electrónica, pre-amplificación, apantallado, pintura y restauración. Lo trae quien lo compró aquí y quien no." />
           <Button href="/taller">Conocer el taller</Button>
         </div>
 

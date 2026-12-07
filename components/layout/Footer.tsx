@@ -43,7 +43,8 @@ export function Footer() {
             {[
               ["/nosotros", "Nuestra historia"],
               ["/taller", "Taller de instrumentos"],
-              ["/catalogo?kits=1", "Kits para empezar"],
+              ["/catalogo?kits=1", "Combo Musical"],
+              ["/guitarra-del-cerro", "Guitarra del Cerro"],
               ["/ayuda#envios", "Envíos y entregas"],
               ["/ayuda#garantia", "Garantía"],
               ["/ayuda#cambios", "Cambios y devoluciones"],

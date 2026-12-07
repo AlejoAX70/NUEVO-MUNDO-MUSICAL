@@ -49,7 +49,7 @@ export function WorkshopLines({ lines }: { lines: WorkshopLine[] }) {
             <span className="block font-medium">{l.title}</span>
             <span className="block text-xs text-warmgray">{l.detail}</span>
           </span>
-          <span className="shrink-0 font-semibold tabular-nums">{l.amount === 0 ? "Sin costo" : formatCOP(l.amount)}</span>
+          <span className="shrink-0 font-semibold tabular-nums">{l.quoted ? "Se cotiza" : l.amount === 0 ? "Sin costo" : formatCOP(l.amount)}</span>
         </li>
       ))}
     </ul>

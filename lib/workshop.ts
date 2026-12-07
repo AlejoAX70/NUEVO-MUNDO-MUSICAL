@@ -1,4 +1,4 @@
-/** Taller: servicios, precios mínimos y pasos de EJEMPLO */
+/** Taller: servicios y precios entregados por el cliente. Los pasos siguen siendo de EJEMPLO. */
 export const workshopSteps = [
   { title: "Pides el servicio aquí", text: "Eliges qué necesita, cómo nos llega y pagas el precio mínimo en la página." },
   { title: "Lo recibimos y lo revisamos", text: "Lo trae la transportadora o lo dejas en la sede. Un técnico lo diagnostica." },
@@ -10,18 +10,27 @@ export interface WorkshopService {
   id: string;
   name: string;
   text: string;
-  /** Precio mínimo: lo que se paga al pedir el servicio. Lo demás se cotiza aparte. */
-  min: number;
-  time: string;
+  /** Lo que se paga al pedir el servicio. `null` = aún sin precio: se cotiza al revisar el instrumento. */
+  min: number | null;
+  /** `true` = «desde»: precio mínimo. `false` = precio fijo. */
+  from?: boolean;
+  /** No se recibe por transportadora: solo en la sede */
+  inPersonOnly?: boolean;
 }
 
+/** Diagnóstico: gratis en la sede; por videollamada (Meet) tiene costo y se abona a la reparación. */
+export const DIAGNOSIS_ID = "diagnostico";
+export const DIAGNOSIS_VIRTUAL_PRICE = 20_000;
+
 export const workshopServices: WorkshopService[] = [
-  { id: "diagnostico", name: "Diagnóstico", text: "No sabes qué le pasa: lo revisamos y te decimos qué necesita. Se abona a la reparación.", min: 40_000, time: "2 días hábiles" },
-  { id: "calibracion", name: "Calibración de guitarra o bajo", text: "Altura de cuerdas, alma, octavación y limpieza de diapasón.", min: 80_000, time: "2 días hábiles" },
-  { id: "cuerdas", name: "Cambio de cuerdas y limpieza", text: "Instalamos las cuerdas que elijas y dejamos el instrumento afinado.", min: 25_000, time: "Mismo día" },
-  { id: "trastes", name: "Nivelación y pulido de trastes", text: "Para cuando trastea o las notas se apagan en ciertas zonas.", min: 180_000, time: "5 días hábiles" },
-  { id: "electronica", name: "Electrónica", text: "Pastillas, potenciómetros, salidas y previos de electroacústica.", min: 60_000, time: "3 días hábiles" },
-  { id: "vientos", name: "Mantenimiento de vientos", text: "Zapatillas, corchos, limpieza interna y ajuste de llaves o pistones.", min: 150_000, time: "5 días hábiles" },
-  { id: "acordeon", name: "Afinación de acordeón", text: "Revisión de lengüetas, fuelle y afinación completa.", min: 320_000, time: "8 días hábiles" },
-  { id: "violin", name: "Montaje de violín", text: "Puente, alma, cejuela y cuerdas a la altura correcta.", min: 90_000, time: "3 días hábiles" },
+  { id: DIAGNOSIS_ID, name: "Diagnóstico", text: "No sabes qué le pasa: lo revisamos y te decimos qué necesita. Gratis si lo traes a la sede; por videollamada cuesta $20.000 y se abona a la reparación.", min: DIAGNOSIS_VIRTUAL_PRICE },
+  { id: "cuerdas", name: "Cambio de cuerdas", text: "Instalamos las cuerdas que elijas y lo dejamos afinado. Solo en la sede.", min: null, inPersonOnly: true },
+  { id: "electronica", name: "Electrónica", text: "Pastillas, potenciómetros y salidas.", min: null },
+  { id: "preamplificacion", name: "Pre-amplificación", text: "Convierte tu instrumento acústico en electroacústico y hazte escuchar.", min: 200_000, from: true },
+  { id: "calibracion-basica", name: "Calibración básica", text: "Calibración, nivelación de trastes (sin pulido), limpieza general e hidratación del diapasón.", min: 120_000, from: true },
+  { id: "calibracion-pro", name: "Calibración Pro", text: "Todo lo de la básica, más polichado y pulido de trastes.", min: 200_000, from: true },
+  { id: "violin", name: "Puesta a punto de violín", text: "Lo dejamos listo para tocar.", min: 60_000 },
+  { id: "apantallado", name: "Apantallado", text: "Blindaje de la electrónica para quitar zumbidos y ruido.", min: 80_000, from: true },
+  { id: "pintura", name: "Pintura", text: "Acabado nuevo para tu instrumento.", min: null },
+  { id: "restauracion", name: "Restauración de acústicos", text: "Devolvemos a la vida instrumentos acústicos golpeados o guardados por años.", min: null },
 ];

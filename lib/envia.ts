@@ -45,9 +45,6 @@ export const PACKAGES = {
   guitarra: { label: "Guitarra o bajo", length: 110, width: 45, height: 18, weight: 6 },
   ukulele: { label: "Ukulele", length: 70, width: 28, height: 14, weight: 2 },
   violin: { label: "Violín o viola", length: 85, width: 30, height: 18, weight: 3 },
-  saxofon: { label: "Saxofón", length: 75, width: 35, height: 25, weight: 7 },
-  trompeta: { label: "Trompeta", length: 60, width: 30, height: 22, weight: 4 },
-  acordeon: { label: "Acordeón", length: 50, width: 45, height: 35, weight: 9 },
   teclado: { label: "Teclado", length: 105, width: 40, height: 18, weight: 8 },
 } as const;
 

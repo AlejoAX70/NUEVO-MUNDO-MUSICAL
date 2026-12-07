@@ -14,8 +14,5 @@ export const SHIP_INSTRUMENTS = [
   { id: "guitarra", label: "Guitarra o bajo" },
   { id: "ukulele", label: "Ukulele" },
   { id: "violin", label: "Violín o viola" },
-  { id: "saxofon", label: "Saxofón" },
-  { id: "trompeta", label: "Trompeta" },
-  { id: "acordeon", label: "Acordeón" },
   { id: "teclado", label: "Teclado" },
 ] as const;

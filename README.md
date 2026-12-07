@@ -14,8 +14,8 @@ Next.js 15 (App Router) · Tailwind CSS v4 (tokens en `app/globals.css`) · Fram
 
 | Ruta | Qué es |
 |------|--------|
-| `/` | Inicio: portada tipo afiche con el instrumento destacado, familias en forma de teclado, vitrina, kits, marcas, taller, historia y sede |
-| `/catalogo?familia=&kits=1` | Listado con filtros (existencia, nivel, marca, precio, kits, zurdos), orden y guía «Cómo elegir» por familia |
+| `/` | Inicio: portada tipo afiche con el instrumento destacado, seis familias en forma de teclado, vitrina, combos musicales, taller, historia y sede |
+| `/catalogo?familia=&kits=1` | Listado con filtros (existencia, precio, combos, zurdos; nivel y marca se quitaron a pedido del cliente), orden y guía «Cómo elegir» por familia |
 | `/producto/[slug]` | Ficha: acabados o tamaños como variantes, existencias, ficha técnica, qué incluye, «Completa tu equipo» |
 | `/taller` | Servicios con precio mínimo, proceso y orden de taller que se paga en la página |
 | `/taller/orden/[code]` | Seguimiento de la orden: historial, cotizaciones adicionales y precio final |

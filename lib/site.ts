@@ -7,7 +7,7 @@ export const site = {
   tagline: "Instrumentos, taller y oído de músico",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3003",
   description:
-    "Tienda de instrumentos musicales con taller propio. Guitarras, teclados, percusión, vientos y accesorios, con asesoría de músicos.",
+    "Tienda de instrumentos musicales con taller propio. Guitarras, bajos, teclados, percusión, audio y accesorios, con asesoría de músicos.",
 
   // EJEMPLO
   whatsapp: "573000000000",
@@ -53,8 +53,7 @@ export function whatsappLink(message: string) {
 
 export const nav = [
   { href: "/catalogo", label: "Instrumentos" },
-  { href: "/catalogo?kits=1", label: "Empieza a tocar" },
+  { href: "/catalogo?kits=1", label: "Combo Musical" },
+  { href: "/guitarra-del-cerro", label: "Guitarra del Cerro" },
   { href: "/taller", label: "Taller" },
-  { href: "/nosotros", label: "Nosotros" },
-  { href: "/contacto", label: "Contacto" },
 ] as const;

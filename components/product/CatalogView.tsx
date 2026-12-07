@@ -5,7 +5,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { Container } from "@/components/ui/Container";
-import { brands, families, getFamily, LEVELS, products, totalStock, type Level } from "@/lib/catalog";
+import { families, getFamily, products, totalStock } from "@/lib/catalog";
 import { formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
 import { ProductCard } from "./ProductCard";
@@ -22,14 +22,8 @@ const SORTS: { id: Sort; label: string }[] = [
 
 const PRICE_STEPS = [300_000, 1_000_000, 2_000_000];
 
-function toggle<T>(list: T[], value: T) {
-  return list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
-}
-
 export function CatalogView({ initialFamily, initialKits }: { initialFamily?: string; initialKits?: boolean }) {
   const [family, setFamily] = useState<string | undefined>(initialFamily);
-  const [brandSel, setBrandSel] = useState<string[]>([]);
-  const [levelSel, setLevelSel] = useState<Level[]>([]);
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [kits, setKits] = useState(!!initialKits);
   const [lefty, setLefty] = useState(false);
@@ -37,7 +31,6 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
   const [sort, setSort] = useState<Sort>("destacados");
   const [panel, setPanel] = useState(false);
 
-  // Todo menos la marca, para contar cuántos quedarían por cada opción
   const base = useMemo(
     () =>
       products.filter(
@@ -52,7 +45,7 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
   );
 
   const list = useMemo(() => {
-    const out = base.filter((p) => (!brandSel.length || brandSel.includes(p.brand)) && (!levelSel.length || levelSel.includes(p.level)));
+    const out = base;
     const off = (p: (typeof out)[number]) => (p.compareAt ? 1 - p.price / p.compareAt : 0);
     switch (sort) {
       case "precio-asc":
@@ -66,13 +59,11 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
       default:
         return out;
     }
-  }, [base, brandSel, levelSel, sort]);
+  }, [base, sort]);
 
   const fam = family ? getFamily(family) : undefined;
-  const active = brandSel.length + levelSel.length + (maxPrice !== null ? 1 : 0) + (kits ? 1 : 0) + (lefty ? 1 : 0);
+  const active = (maxPrice !== null ? 1 : 0) + (kits ? 1 : 0) + (lefty ? 1 : 0);
   const clear = () => {
-    setBrandSel([]);
-    setLevelSel([]);
     setMaxPrice(null);
     setKits(false);
     setLefty(false);
@@ -85,35 +76,6 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
         Solo lo que hay en existencia
         <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} className={check} />
       </label>
-
-      <fieldset>
-        <legend className="text-xs font-semibold uppercase tracking-[0.2em] text-warmgray">Nivel</legend>
-        <div className="mt-3 space-y-2.5">
-          {LEVELS.map((l) => (
-            <label key={l.id} className="flex cursor-pointer items-center gap-3 text-sm">
-              <input type="checkbox" checked={levelSel.includes(l.id)} onChange={() => setLevelSel((s) => toggle(s, l.id))} className={check} />
-              <span className="flex-1">{l.label}</span>
-              <span className="text-xs tabular-nums text-warmgray">{base.filter((p) => p.level === l.id).length}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="text-xs font-semibold uppercase tracking-[0.2em] text-warmgray">Marca</legend>
-        <div className="mt-3 space-y-2.5">
-          {brands.map((b) => {
-            const n = base.filter((p) => p.brand === b).length;
-            return (
-              <label key={b} className={`flex cursor-pointer items-center gap-3 text-sm ${n === 0 ? "opacity-40" : ""}`}>
-                <input type="checkbox" checked={brandSel.includes(b)} onChange={() => setBrandSel((s) => toggle(s, b))} className={check} />
-                <span className="flex-1">{b}</span>
-                <span className="text-xs tabular-nums text-warmgray">{n}</span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
 
       <fieldset>
         <legend className="text-xs font-semibold uppercase tracking-[0.2em] text-warmgray">Precio</legend>
@@ -137,7 +99,7 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
         <div className="mt-3 space-y-2.5">
           <label className="flex cursor-pointer items-center gap-3 text-sm">
             <input type="checkbox" checked={kits} onChange={(e) => setKits(e.target.checked)} className={check} />
-            Kits para empezar
+            Combos musicales
           </label>
           <label className="flex cursor-pointer items-center gap-3 text-sm">
             <input type="checkbox" checked={lefty} onChange={(e) => setLefty(e.target.checked)} className={check} />

@@ -33,7 +33,7 @@ export function ProductCard({ product }: { product: Product }) {
           ) : (
             <>
               {off > 0 && <span className="rounded-full bg-ink px-2.5 py-1 text-[0.68rem] font-semibold text-bone">−{off}%</span>}
-              {product.isKit && <span className="rounded-full bg-brass px-2.5 py-1 text-[0.68rem] font-semibold text-night">Kit completo</span>}
+              {product.isKit && <span className="rounded-full bg-brass px-2.5 py-1 text-[0.68rem] font-semibold text-night">Combo</span>}
               {product.isNew && <span className="rounded-full bg-bone px-2.5 py-1 text-[0.68rem] font-semibold text-ink">Nuevo</span>}
             </>
           )}

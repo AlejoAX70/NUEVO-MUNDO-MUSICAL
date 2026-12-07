@@ -1,12 +1,14 @@
 "use client";
 
-import { ShoppingBag } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { MapPin, ShoppingBag, Video } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useCart, type WorkshopLine } from "@/components/cart/CartProvider";
 import { formatCOP } from "@/lib/format";
 import { SHIP_INSTRUMENTS } from "@/lib/ship-countries";
-import { workshopServices } from "@/lib/workshop";
+import { site } from "@/lib/site";
+import { DIAGNOSIS_ID, DIAGNOSIS_VIRTUAL_PRICE, workshopServices } from "@/lib/workshop";
 import { ShippingQuote, type ShippingChoice } from "./ShippingQuote";
+import { VIRTUAL_DIAGNOSIS_EVENT } from "./VirtualDiagnosisButton";
 
 /**
  * Arma la orden de taller y la manda al carrito: precio mínimo del servicio + envíos.
@@ -20,11 +22,48 @@ export function WorkshopOrderBuilder() {
   const [problem, setProblem] = useState("");
   const [shipping, setShipping] = useState<ShippingChoice | null>({ mode: "sede", from: "sede" });
 
+  const [diagMode, setDiagMode] = useState<"sede" | "virtual">("sede");
+  const [meetDate, setMeetDate] = useState("");
+  const [meetTime, setMeetTime] = useState("");
+
+  // El botón «Agendar diagnóstico virtual» de la página deja esa opción elegida
+  useEffect(() => {
+    const pick = () => {
+      setServiceId(DIAGNOSIS_ID);
+      setDiagMode("virtual");
+    };
+    window.addEventListener(VIRTUAL_DIAGNOSIS_EVENT, pick);
+    return () => window.removeEventListener(VIRTUAL_DIAGNOSIS_EVENT, pick);
+  }, []);
+
   const service = workshopServices.find((s) => s.id === serviceId)!;
   const instrumentLabel = SHIP_INSTRUMENTS.find((i) => i.id === instrument)!.label;
+  const isDiagnosis = service.id === DIAGNOSIS_ID;
+  const virtual = isDiagnosis && diagMode === "virtual";
+  // Sin transportadora: diagnóstico (sede o videollamada) y servicios solo presenciales
+  const noCourier = isDiagnosis || !!service.inPersonOnly;
 
-  const lines: WorkshopLine[] = [{ kind: "service", title: service.name, detail: "Precio mínimo del servicio", amount: service.min }];
-  if (shipping?.mode === "sede") {
+  const pickService = (id: string) => {
+    setServiceId(id);
+    // El cotizador se vuelve a montar en «sede» al cambiar de servicio
+    setShipping({ mode: "sede", from: "sede" });
+  };
+
+  const lines: WorkshopLine[] = [];
+  if (isDiagnosis) {
+    lines.push(
+      virtual
+        ? { kind: "service", title: "Diagnóstico virtual", detail: "Videollamada por Meet · se abona a la reparación", amount: DIAGNOSIS_VIRTUAL_PRICE }
+        : { kind: "service", title: "Diagnóstico en la sede", detail: "Lo revisamos contigo", amount: 0 }
+    );
+  } else if (service.min === null) {
+    lines.push({ kind: "service", title: service.name, detail: "Te lo cotizamos al revisar el instrumento", amount: 0, quoted: true });
+  } else {
+    lines.push({ kind: "service", title: service.name, detail: service.from ? "Precio mínimo del servicio" : "Precio del servicio", amount: service.min });
+  }
+  if (noCourier) {
+    if (!virtual) lines.push({ kind: "shipping", title: "Entrega y recogida en la sede", detail: "Lo llevas y lo recoges tú", amount: 0 });
+  } else if (shipping?.mode === "sede") {
     lines.push({ kind: "shipping", title: "Entrega y recogida en la sede", detail: "Lo llevas y lo recoges tú", amount: 0 });
   } else if (shipping) {
     if (shipping.inbound) lines.push({ kind: "shipping", title: "Envío al taller", detail: `${shipping.inbound.carrier} · ${shipping.inbound.service}`, amount: shipping.inbound.total });
@@ -32,12 +71,12 @@ export function WorkshopOrderBuilder() {
   }
   const total = lines.reduce((n, l) => n + l.amount, 0);
   // Por transportadora hacen falta los dos trayectos para poder pagar
-  const ready = !!shipping && (shipping.mode === "sede" || (!!shipping.inbound && !!shipping.outbound));
+  const ready = noCourier || (!!shipping && (shipping.mode === "sede" || (!!shipping.inbound && !!shipping.outbound)));
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!ready) return;
-    setWorkshop({ serviceId, instrument: [instrumentLabel, model.trim()].filter(Boolean).join(" · "), model: model.trim(), problem: problem.trim(), lines });
+    setWorkshop({ serviceId: virtual ? `${serviceId}-virtual` : serviceId, instrument: [instrumentLabel, model.trim()].filter(Boolean).join(" · "), model: model.trim(), problem: problem.trim(), lines });
   };
 
   const input = "mt-1.5 w-full rounded-2xl border border-ink/15 bg-bone px-4 py-3 text-base text-ink placeholder:text-warmgray/70 focus:border-brass-deep focus:outline-none";
@@ -53,11 +92,19 @@ export function WorkshopOrderBuilder() {
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           {workshopServices.map((s) => (
             <label key={s.id} className={`flex cursor-pointer items-start justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${serviceId === s.id ? "border-ink bg-bone" : "border-ink/10 bg-bone/60 hover:border-ink/40"}`}>
-              <input type="radio" name="servicio" checked={serviceId === s.id} onChange={() => setServiceId(s.id)} className="sr-only" />
+              <input type="radio" name="servicio" checked={serviceId === s.id} onChange={() => pickService(s.id)} className="sr-only" />
               <span className="text-sm font-semibold leading-snug">{s.name}</span>
               <span className="shrink-0 text-right leading-tight">
-                <span className="block text-[0.65rem] text-warmgray">desde</span>
-                <span className="font-serif text-base font-semibold tabular-nums">{formatCOP(s.min)}</span>
+                {s.id === DIAGNOSIS_ID ? (
+                  <span className="text-xs font-semibold text-warmgray">Gratis en la sede</span>
+                ) : s.min === null ? (
+                  <span className="text-xs font-semibold text-warmgray">Se cotiza</span>
+                ) : (
+                  <>
+                    {s.from && <span className="block text-[0.65rem] text-warmgray">desde</span>}
+                    <span className="font-serif text-base font-semibold tabular-nums">{formatCOP(s.min)}</span>
+                  </>
+                )}
               </span>
             </label>
           ))}
@@ -101,10 +148,53 @@ export function WorkshopOrderBuilder() {
 
       <fieldset>
         <legend className={step}>
-          <span className={num}>3</span> ¿Cómo nos llega?
+          <span className={num}>3</span> {isDiagnosis ? "¿Cómo lo revisamos?" : "¿Cómo nos llega?"}
         </legend>
         <div className="mt-4">
-          <ShippingQuote key={instrument} instrument={instrument} onChange={setShipping} />
+          {isDiagnosis ? (
+            <>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {[
+                  { id: "sede" as const, Icon: MapPin, title: "En la sede", price: "Gratis", text: `Lo traes a ${site.store.address}.` },
+                  { id: "virtual" as const, Icon: Video, title: "Virtual, por Meet", price: formatCOP(DIAGNOSIS_VIRTUAL_PRICE), text: "Nos lo muestras por videollamada." },
+                ].map(({ id, Icon, title, price, text }) => (
+                  <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition-colors ${diagMode === id ? "border-ink bg-bone" : "border-ink/10 bg-bone/60 hover:border-ink/40"}`}>
+                    <input type="radio" name="diagnostico" checked={diagMode === id} onChange={() => setDiagMode(id)} className="sr-only" />
+                    <Icon className="mt-0.5 size-5 shrink-0 text-brass-deep" />
+                    <span className="flex-1">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="text-sm font-semibold">{title}</span>
+                        <span className="font-serif text-base font-semibold tabular-nums">{price}</span>
+                      </span>
+                      <span className="mt-1 block text-xs leading-relaxed text-warmgray">{text}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+              {virtual && (
+                <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                  <label className="block text-sm font-medium">
+                    ¿Qué día te queda bien?
+                    <input type="date" required value={meetDate} onChange={(e) => setMeetDate(e.target.value)} className={input} />
+                  </label>
+                  <label className="block text-sm font-medium">
+                    ¿A qué hora?
+                    <input type="time" required value={meetTime} onChange={(e) => setMeetTime(e.target.value)} className={input} />
+                  </label>
+                  <p className="text-xs leading-relaxed text-warmgray sm:col-span-2">Después de pagar te confirmamos la hora y te enviamos el enlace de Meet.</p>
+                </div>
+              )}
+            </>
+          ) : service.inPersonOnly ? (
+            <p className="flex gap-3 rounded-2xl border border-ink/10 bg-bone p-4 text-sm leading-relaxed text-ink-soft">
+              <MapPin className="mt-0.5 size-5 shrink-0 text-brass-deep" />
+              <span>
+                Este servicio es solo presencial: lo traes y lo recoges en {site.store.address}, {site.store.city}.
+              </span>
+            </p>
+          ) : (
+            <ShippingQuote key={`${serviceId}-${instrument}`} instrument={instrument} onChange={setShipping} />
+          )}
         </div>
       </fieldset>
 
@@ -117,7 +207,7 @@ export function WorkshopOrderBuilder() {
                 {l.title}
                 <span className="block text-xs text-bone/50">{l.detail}</span>
               </span>
-              <span className="shrink-0 font-semibold tabular-nums">{l.amount === 0 ? "Sin costo" : formatCOP(l.amount)}</span>
+              <span className="shrink-0 font-semibold tabular-nums">{l.quoted ? "Se cotiza" : l.amount === 0 ? "Sin costo" : formatCOP(l.amount)}</span>
             </li>
           ))}
         </ul>
@@ -132,8 +222,10 @@ export function WorkshopOrderBuilder() {
           </button>
         </div>
         <p className="mt-4 text-xs leading-relaxed text-bone/55">
-          {ready
-            ? "Es el precio mínimo. Si el instrumento necesita algo más, te llega una cotización a tu orden y tú decides si la aceptas."
+          {virtual
+            ? "Lo que pagas por el diagnóstico virtual se abona a la reparación."
+            : ready
+            ? "Si el instrumento necesita algo más, te llega una cotización a tu orden y tú decides si la aceptas."
             : "Cotiza el envío y elige una opción de ida y una de regreso para continuar."}
         </p>
       </div>

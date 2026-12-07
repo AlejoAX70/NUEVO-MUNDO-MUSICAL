@@ -12,7 +12,7 @@ import type { Product } from "@/lib/catalog";
 import { formatCOP } from "@/lib/format";
 import { EASE, viewportOnce } from "@/lib/motion";
 
-/** Kits para quien empieza: qué trae cada uno, a la vista. */
+/** Combos musicales: paquetes de instrumento y accesorios, con lo que trae cada uno a la vista. */
 export function Kits({ kits }: { kits: Product[] }) {
   const { add } = useCart();
   return (
@@ -21,10 +21,10 @@ export function Kits({ kits }: { kits: Product[] }) {
       <Container className="relative">
         <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
           <div>
-            <SectionHeading dark eyebrow="Empieza a tocar" title="Todo para la primera clase, en una sola caja" intro="Armamos los kits con lo que casi siempre toca comprar después. Salen calibrados del taller y cuestan menos que cada cosa por separado." />
+            <SectionHeading dark eyebrow="Combo Musical" title="Todo para la primera clase, en una sola caja" intro="Armamos los combos con lo que casi siempre toca comprar después. Salen calibrados del taller y cuestan menos que cada cosa por separado." />
             <div className="mt-8">
               <Button href="/catalogo?kits=1" variant="outline-light">
-                Ver todos los kits
+                Ver todos los combos
               </Button>
             </div>
           </div>

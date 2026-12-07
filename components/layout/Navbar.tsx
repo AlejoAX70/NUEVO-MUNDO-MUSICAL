@@ -183,6 +183,11 @@ export function Navbar() {
                 </Link>
               ))}
             </div>
+            <div className="mt-8 flex gap-6 text-sm font-medium text-ink-soft">
+              <Link href="/nosotros">Nosotros</Link>
+              <Link href="/contacto">Contacto</Link>
+              <Link href="/ayuda">Ayuda</Link>
+            </div>
           </motion.nav>
         )}
       </AnimatePresence>

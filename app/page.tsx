@@ -1,4 +1,3 @@
-import { Brands } from "@/components/sections/Brands";
 import { Featured } from "@/components/sections/Featured";
 import { Hero } from "@/components/sections/Hero";
 import { KeysNav } from "@/components/sections/KeysNav";
@@ -25,7 +24,6 @@ export default function HomePage() {
       <Promises />
       <Featured products={showcase} />
       <Kits kits={kits} />
-      <Brands />
       <Workshop />
       <Story />
       <StoreSection />

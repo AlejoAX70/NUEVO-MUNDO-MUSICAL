@@ -192,14 +192,14 @@ export function Hero() {
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.75, ease: EASE }}>
               <p className="mt-9 max-w-md text-lg leading-relaxed text-bone/70">
-                Guitarras, teclados, percusión y vientos que salen revisados de nuestro taller. Te asesora gente que toca, antes y después de comprar.
+                Guitarras, bajos, teclados y percusión que salen revisados de nuestro taller. Te asesora gente que toca, antes y después de comprar.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button href="/catalogo" variant="brass">
                   Ver instrumentos
                 </Button>
                 <Button href="/catalogo?kits=1" variant="outline-light">
-                  Empiezo desde cero
+                  Ver combos
                 </Button>
               </div>
             </motion.div>
