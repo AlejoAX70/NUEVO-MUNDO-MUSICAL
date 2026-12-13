@@ -12,6 +12,8 @@ import { DIAGNOSIS_VIRTUAL_PRICE, preampMics } from "../lib/workshop.ts";
 const API = process.env.API_URL ?? "http://localhost:3001/api/v1";
 const email = process.env.ADMIN_EMAIL;
 const password = process.env.ADMIN_PASSWORD;
+/** SOLO_BASE=1: sin instrumentos ni micrófonos de ejemplo; solo familias, envío, Meet, horario y profesional. */
+const onlyBase = process.env.SOLO_BASE === "1";
 if (!email || !password) throw new Error("Faltan ADMIN_EMAIL y ADMIN_PASSWORD");
 
 let token = "";
@@ -59,7 +61,7 @@ for (let page = 1; ; page++) {
   if (rows.length < 100) break;
 }
 let made = 0;
-for (const p of products) {
+for (const p of onlyBase ? [] : products) {
   if (existing.has(p.name)) continue;
   const sized = p.variants.length > 1;
   await api("/products", {
@@ -86,7 +88,7 @@ console.log(`Productos: ${made} creados, ${products.length - made} ya existían`
 // (lib/storefront/catalog.ts las reconoce por el nombre). El backend no cobra servicios por
 // carrito, así que el micrófono de la pre-amplificación y el envío son productos.
 const extras = [
-  ...preampMics.map((m) => ({ category: "Pre-amplificación", name: m.name, price: m.price, stock: 20, sku: `MIC-${m.id}`.toUpperCase() })),
+  ...(onlyBase ? [] : preampMics).map((m) => ({ category: "Pre-amplificación", name: m.name, price: m.price, stock: 20, sku: `MIC-${m.id}`.toUpperCase() })),
   { category: "Envíos", name: "Envío a domicilio", price: site.shipping.flat, stock: 100000, sku: "ENVIO" },
 ];
 let extraMade = 0;
