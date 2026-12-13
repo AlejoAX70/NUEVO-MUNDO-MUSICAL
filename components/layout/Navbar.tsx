@@ -54,7 +54,7 @@ function NavLink({
 
 export function Navbar() {
   const { count, setOpen } = useCart();
-  const { enabled, toggle } = useSound();
+  const { enabled, toggle, pluck } = useSound();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
   const { scrollYProgress } = useScroll();
@@ -248,8 +248,13 @@ export function Navbar() {
               ))}
             </ul>
             <div className="mt-8 grid grid-cols-2 gap-2">
-              {families.map((f) => (
-                <Link key={f.id} href={`/catalogo?familia=${f.id}`} className="flex items-center gap-2 rounded-2xl bg-cream p-2.5 text-sm font-medium text-ink">
+              {families.map((f, i) => (
+                <Link
+                  key={f.id}
+                  href={`/catalogo?familia=${f.id}`}
+                  onPointerDown={() => pluck([3, 5, 7, 8, 10, 12][i % 6])}
+                  className="flex items-center gap-2 rounded-2xl bg-cream p-2.5 text-sm font-medium text-ink"
+                >
                   <InstrumentArt art={f.art} className="size-9 shrink-0" />
                   {f.short}
                 </Link>

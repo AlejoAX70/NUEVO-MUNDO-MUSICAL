@@ -21,7 +21,7 @@ export function KeysNav() {
     <section id="familias" className="relative bg-bone py-20 lg:py-28">
       <Container>
         <div>
-          <SectionHeading eyebrow="¿Qué quieres tocar?" title="Elige por instrumento" intro="Seis familias, una tecla para cada una. Si enciendes el sonido en el menú, suenan." />
+          <SectionHeading eyebrow="¿Qué quieres tocar?" title="Elige por instrumento" intro="Seis familias, una tecla para cada una. Si enciendes el sonido con el botón del parlante, arriba, suenan." />
         </div>
 
         <motion.div
@@ -47,7 +47,8 @@ export function KeysNav() {
               >
                 <Link
                   href={`/catalogo?familia=${f.id}`}
-                  onPointerEnter={() => pluck(SCALE[i])}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && pluck(SCALE[i])}
+                  onPointerDown={(e) => e.pointerType !== "mouse" && pluck(SCALE[i])}
                   className="group flex h-full min-h-44 flex-col items-center justify-between rounded-b-2xl rounded-t-md bg-bone px-2 pb-5 pt-6 text-center shadow-[inset_0_-10px_0_0_var(--color-sand),0_6px_0_0_rgb(0_0_0/0.35)] transition-all duration-150 ease-out hover:translate-y-1.5 hover:bg-cream hover:shadow-[inset_0_-4px_0_0_var(--color-sand),0_1px_0_0_rgb(0_0_0/0.35)] active:translate-y-2 lg:min-h-72 lg:pt-28"
                 >
                   <InstrumentArt art={f.art} className="size-20 text-ink transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 lg:size-24" />
