@@ -5,7 +5,8 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { Container } from "@/components/ui/Container";
-import { families, getFamily, products, totalStock } from "@/lib/catalog";
+import { totalStock } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
 import { PreampBanner } from "@/components/sections/PreampBanner";
@@ -25,13 +26,12 @@ const PRICE_STEPS = [300_000, 1_000_000, 2_000_000];
 
 export function CatalogView({
   initialFamily,
-  initialKits,
   initialSub,
 }: {
   initialFamily?: string;
-  initialKits?: boolean;
   initialSub?: string;
 }) {
+  const { families, products, getFamily } = useCatalog();
   const [family, setFamilyState] = useState<string | undefined>(initialFamily);
   // Tipo dentro de la familia (tiples, requintos…): se reinicia al cambiar de familia.
   const [sub, setSub] = useState<string | undefined>(initialSub);
@@ -40,8 +40,6 @@ export function CatalogView({
     setSub(undefined);
   };
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
-  const [kits, setKits] = useState(!!initialKits);
-  const [lefty, setLefty] = useState(false);
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [sort, setSort] = useState<Sort>("destacados");
   const [panel, setPanel] = useState(false);
@@ -52,12 +50,10 @@ export function CatalogView({
         (p) =>
           (!family || p.family === family) &&
           (!sub || p.sub === sub) &&
-          (!kits || p.isKit) &&
-          (!lefty || p.leftHanded) &&
           (!onlyAvailable || totalStock(p) > 0) &&
           (maxPrice === null || p.price <= maxPrice)
       ),
-    [family, sub, kits, lefty, onlyAvailable, maxPrice]
+    [products, family, sub, onlyAvailable, maxPrice]
   );
 
   const list = useMemo(() => {
@@ -83,12 +79,10 @@ export function CatalogView({
   // Cuántos hay de cada tipo en la familia (con «solo lo que hay en existencia»).
   const subCount = (id: string) =>
     products.filter((p) => p.family === family && p.sub === id && (!onlyAvailable || totalStock(p) > 0)).length;
-  const active = (sub ? 1 : 0) + (maxPrice !== null ? 1 : 0) + (kits ? 1 : 0) + (lefty ? 1 : 0);
+  const active = (sub ? 1 : 0) + (maxPrice !== null ? 1 : 0);
   const clear = () => {
     setSub(undefined);
     setMaxPrice(null);
-    setKits(false);
-    setLefty(false);
   };
 
   const check = "size-4 shrink-0 cursor-pointer accent-[var(--color-brass-deep)]";
@@ -138,20 +132,6 @@ export function CatalogView({
               Hasta {formatCOP(p)}
             </button>
           ))}
-        </div>
-      </fieldset>
-
-      <fieldset>
-        <legend className="text-xs font-semibold uppercase tracking-[0.2em] text-warmgray">Más</legend>
-        <div className="mt-3 space-y-2.5">
-          <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" checked={kits} onChange={(e) => setKits(e.target.checked)} className={check} />
-            Combos musicales
-          </label>
-          <label className="flex cursor-pointer items-center gap-3 text-sm">
-            <input type="checkbox" checked={lefty} onChange={(e) => setLefty(e.target.checked)} className={check} />
-            Para zurdos
-          </label>
         </div>
       </fieldset>
 
@@ -249,7 +229,7 @@ export function CatalogView({
 
             {family === "cuerdas" && <PreampBanner />}
 
-            {fam && (
+            {fam?.guide && (
               <div className="mt-20 rounded-3xl bg-cream p-7 sm:p-10">
                 <span className="eyebrow">Cómo elegir</span>
                 <h2 className="mt-3 text-2xl font-semibold sm:text-3xl">{fam.label}: por dónde empezar</h2>

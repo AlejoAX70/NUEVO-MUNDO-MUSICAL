@@ -3,37 +3,36 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Plus } from "lucide-react";
-import { useState } from "react";
 import { InstrumentArt, SoundRings } from "@/components/art/InstrumentArt";
 import { useCart } from "@/components/cart/CartProvider";
+import { ProductPhoto } from "@/components/product/ProductPhoto";
 import { Equalizer } from "@/components/ui/Equalizer";
 import { firstAvailable, totalStock, type Product } from "@/lib/catalog";
 import { discountPercent, formatCOP } from "@/lib/format";
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
-  const [variantId, setVariantId] = useState(firstAvailable(product).id);
-  const variant = product.variants.find((v) => v.id === variantId) ?? product.variants[0];
+  const variant = firstAvailable(product);
   const off = discountPercent(product.price, product.compareAt);
   const allOut = totalStock(product) <= 0;
-  const colors = product.variants.filter((v, i, a) => a.findIndex((o) => o.hex === v.hex) === i);
 
   return (
     <motion.article whileHover={{ y: -6 }} transition={{ duration: 0.3 }} className="group relative flex h-full flex-col">
       <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl bg-cream transition-shadow duration-300 group-hover:shadow-lift">
         <SoundRings className="absolute inset-0 m-auto size-[120%] text-ink/[0.07] transition-transform duration-[1400ms] ease-out group-hover:rotate-90" />
+        {/* Con foto se muestra la foto; sin foto queda la ilustración */}
         <InstrumentArt
           art={product.art}
           accent={variant.hex}
           className={`relative size-[70%] text-ink drop-shadow-[0_12px_10px_rgba(23,19,15,0.18)] transition-transform duration-700 ease-out group-hover:scale-105 group-hover:-rotate-3 ${allOut ? "opacity-40" : ""}`}
         />
+        <ProductPhoto src={product.photo} alt="" className={allOut ? "!opacity-40" : ""} />
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {allOut ? (
             <span className="rounded-full bg-ink/80 px-2.5 py-1 text-[0.68rem] font-semibold text-bone">Agotado</span>
           ) : (
             <>
               {off > 0 && <span className="rounded-full bg-ink px-2.5 py-1 text-[0.68rem] font-semibold text-bone">−{off}%</span>}
-              {product.isKit && <span className="rounded-full bg-brass px-2.5 py-1 text-[0.68rem] font-semibold text-night">Combo</span>}
               {product.isNew && <span className="rounded-full bg-bone px-2.5 py-1 text-[0.68rem] font-semibold text-ink">Nuevo</span>}
             </>
           )}
@@ -57,7 +56,7 @@ export function ProductCard({ product }: { product: Product }) {
 
       <div className="flex flex-1 flex-col px-1 pt-4">
         <p className="text-[0.66rem] font-semibold uppercase tracking-[0.18em] text-warmgray">
-          {product.brand} · {product.type}
+          {[product.brand, product.type].filter(Boolean).join(" · ")}
         </p>
         <h3 className="mt-1 font-sans text-[0.95rem] leading-snug font-semibold tracking-normal text-ink">
           <Link href={`/producto/${product.slug}`} className="after:absolute after:inset-0 hover:text-brass-deep">
@@ -69,21 +68,6 @@ export function ProductCard({ product }: { product: Product }) {
             <span className="font-serif text-lg font-semibold tabular-nums text-ink">{formatCOP(product.price)}</span>
             {product.compareAt && <span className="ml-2 text-xs text-warmgray line-through">{formatCOP(product.compareAt)}</span>}
           </p>
-          {colors.length > 1 && (
-            <div className="relative z-10 flex gap-1">
-              {colors.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  aria-label={`Ver en ${v.name}`}
-                  title={v.name}
-                  onClick={() => setVariantId(v.id)}
-                  className={`size-5 cursor-pointer rounded-full border border-bone ring-1 transition-all ${v.id === variant.id ? "ring-ink" : "ring-ink/20"}`}
-                  style={{ backgroundColor: v.hex }}
-                />
-              ))}
-            </div>
-          )}
         </div>
       </div>
     </motion.article>

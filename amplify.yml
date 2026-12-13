@@ -23,6 +23,17 @@ frontend:
           else
             echo "Envia: sin token, la cotización de envíos queda apagada"
           fi
+          # Backend (Storefront API). OPCIONALES: sin las dos, la tienda se publica con el catálogo
+          # de ejemplo del repo y sin cobro. Con ellas, catálogo, pago, contacto y agenda salen del panel.
+          if [ -n "$STOREFRONT_API_URL" ] && [ -n "$TENANT_API_KEY" ]; then
+            echo "STOREFRONT_API_URL=$STOREFRONT_API_URL" >> .env.production
+            echo "TENANT_API_KEY=$TENANT_API_KEY" >> .env.production
+            # = SITE_REVALIDATE_SECRET del backend: los cambios del panel se ven al instante
+            if [ -n "$REVALIDATE_SECRET" ]; then echo "REVALIDATE_SECRET=$REVALIDATE_SECRET" >> .env.production; fi
+            echo "Backend: tienda conectada"
+          else
+            echo "Backend: sin STOREFRONT_API_URL/TENANT_API_KEY, se publica el catálogo de ejemplo"
+          fi
           # Sin dominio propio: usar el de Amplify (https://<rama>.<app-id>.amplifyapp.com)
           if [ -z "$NEXT_PUBLIC_SITE_URL" ] && [ -n "$AWS_APP_ID" ]; then
             echo "NEXT_PUBLIC_SITE_URL=https://$AWS_BRANCH.$AWS_APP_ID.amplifyapp.com" >> .env.production

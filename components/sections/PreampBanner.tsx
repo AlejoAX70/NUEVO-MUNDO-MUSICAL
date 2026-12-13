@@ -1,8 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import { Mic } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatCOP } from "@/lib/format";
-import { PREAMP_SERVICE_ID, preampMics, type PreampMic } from "@/lib/workshop";
+import { useCatalog } from "@/components/CatalogProvider";
+import { PREAMP_SERVICE_ID, type PreampMic } from "@/lib/workshop";
 
 /**
  * Recuadro de la foto de un micrófono: llena a su contenedor (que fija el tamaño). Sin foto
@@ -28,6 +31,8 @@ export function MicPhoto({ mic, dark, sizes = "180px" }: { mic: PreampMic; dark?
  * Cada micrófono tiene un recuadro cuadrado fijo para su foto: con o sin foto ocupa lo mismo.
  */
 export function PreampBanner() {
+  const { mics: preampMics } = useCatalog();
+  if (preampMics.length === 0) return null;
   const from = Math.min(...preampMics.map((m) => m.price));
   return (
     <aside aria-labelledby="preamp-title" className="mt-16 grid gap-8 rounded-3xl bg-night p-7 text-bone sm:p-10 lg:grid-cols-[1fr_1.15fr] lg:items-center lg:gap-12">

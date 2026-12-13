@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { MapPin, Video } from "lucide-react";
+import { CalendarClock, MapPin, Video } from "lucide-react";
+import { MeetBooking } from "@/components/sections/MeetBooking";
 import { OrderLookup } from "@/components/sections/OrderLookup";
+import { ServiceMedia } from "@/components/sections/ServiceMedia";
 import { VirtualDiagnosisButton } from "@/components/sections/VirtualDiagnosisButton";
 import { WorkshopOrderBuilder } from "@/components/sections/WorkshopOrderBuilder";
 import { Workshop } from "@/components/sections/Workshop";
@@ -23,52 +25,71 @@ export default function WorkshopPage() {
       <PageHeader
         eyebrow="Taller"
         title={<>Todo el tiempo del <em className="font-medium italic text-brass-soft">mundo</em> destinado a tu instrumento <em className="font-medium italic text-brass-soft">musical</em></>}
-        intro="Calibramos, reparamos y restauramos tu instrumento. Lo traes a la sede o nos lo envías desde cualquier parte, y sigues tu orden desde aquí."
+        intro="Calibramos, reparamos y restauramos tu instrumento. Empieza con una videollamada por Meet: nos lo muestras desde donde estés y te decimos qué necesita."
       >
-        <div className="mt-8">
-          <Button href="#solicitud" variant="brass">
+        <div className="mt-8 flex flex-wrap gap-3">
+          <VirtualDiagnosisButton variant="brass" label="Agenda tu cita por Meet" />
+          <Button href="#solicitud" variant="outline-light">
             Pide tu servicio
           </Button>
         </div>
       </PageHeader>
 
+      <MeetBooking />
+
+      {/* Lo primero: agendar la videollamada */}
+      <section className="bg-bone pt-16 lg:pt-20">
+        <Container>
+          <Reveal className="on-dark overflow-hidden rounded-[2rem] bg-night p-6 text-bone sm:p-10">
+            <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+              <div>
+                <span className="eyebrow on-dark">Empieza por aquí</span>
+                <h2 className="mt-2 text-3xl font-semibold sm:text-4xl">Agenda tu diagnóstico por Meet</h2>
+                <p className="mt-4 max-w-lg leading-relaxed text-bone/75">
+                  Eliges el día y la hora, te llega el enlace y un técnico revisa el instrumento contigo por videollamada. Cuesta {formatCOP(DIAGNOSIS_VIRTUAL_PRICE)} y se abona a la reparación.
+                </p>
+                <div className="mt-7">
+                  <VirtualDiagnosisButton variant="brass" label="Agendar por Meet" />
+                </div>
+                <p className="mt-5 flex items-center gap-2 text-sm text-bone/60">
+                  <MapPin className="size-4 shrink-0 text-brass-soft" /> ¿Estás cerca? En la sede el diagnóstico es gratis.
+                </p>
+              </div>
+              <ol className="space-y-3">
+                {[
+                  { Icon: CalendarClock, title: "Eliges fecha y hora", text: "En el formulario de abajo, con el instrumento que quieres revisar." },
+                  { Icon: Video, title: "Te llega el enlace de Meet", text: "Después de pagar, al correo y al celular que dejaste." },
+                  { Icon: MapPin, title: "Decides cómo sigue", text: "Te decimos qué necesita y cuánto cuesta. Lo envías o lo traes a la sede." },
+                ].map(({ Icon, title, text }, n) => (
+                  <li key={title} className="flex gap-4 rounded-2xl border border-bone/10 p-4">
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-bone/10 text-brass-soft">
+                      <Icon className="size-5" aria-hidden />
+                    </span>
+                    <span>
+                      <span className="block text-sm font-semibold">
+                        {n + 1}. {title}
+                      </span>
+                      <span className="mt-0.5 block text-sm leading-relaxed text-bone/65">{text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </Reveal>
+        </Container>
+      </section>
+
       <section className="bg-bone py-20 lg:py-28">
         <Container>
           <SectionHeading eyebrow="Servicios" title="Lo que hacemos en nuestro banco de trabajo" intro="Donde dice «desde», es el precio mínimo del servicio. Si el instrumento necesita algo más, te lo cotizamos antes de hacerlo." />
-          {/* Diagnóstico: gratis en la sede o por videollamada */}
-          <Reveal className="mt-12 rounded-3xl bg-cream p-6 sm:p-8">
-            <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:items-center">
-              <div>
-                <span className="eyebrow">Empieza por aquí</span>
-                <h3 className="mt-2 text-2xl font-semibold sm:text-3xl">Diagnóstico</h3>
-                <p className="mt-3 max-w-md leading-relaxed text-ink-soft">No sabes qué le pasa: lo revisamos y te decimos qué necesita. Lo que pagues por el diagnóstico se abona a la reparación.</p>
-                <div className="mt-6">
-                  <VirtualDiagnosisButton />
-                </div>
-              </div>
-              <ul className="grid gap-3 sm:grid-cols-2">
-                <li className="rounded-2xl border border-ink/10 bg-bone p-5">
-                  <MapPin className="size-5 text-brass-deep" />
-                  <p className="mt-3 text-sm font-semibold">En la sede</p>
-                  <p className="mt-1 font-serif text-2xl font-semibold">Gratis</p>
-                  <p className="mt-2 text-xs leading-relaxed text-warmgray">Traes el instrumento y lo miramos contigo.</p>
-                </li>
-                <li className="rounded-2xl border border-ink/10 bg-bone p-5">
-                  <Video className="size-5 text-brass-deep" />
-                  <p className="mt-3 text-sm font-semibold">Virtual, por Meet</p>
-                  <p className="mt-1 font-serif text-2xl font-semibold tabular-nums">{formatCOP(DIAGNOSIS_VIRTUAL_PRICE)}</p>
-                  <p className="mt-2 text-xs leading-relaxed text-warmgray">Nos lo muestras por videollamada desde donde estés.</p>
-                </li>
-              </ul>
-            </div>
-          </Reveal>
-
-          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+          <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {workshopServices
               .filter((s) => s.id !== DIAGNOSIS_ID)
               .map((s, i) => (
                 <li key={s.id}>
-                  <Reveal delay={(i % 2) * 0.08} className="flex h-full items-start justify-between gap-6 rounded-3xl border border-ink/10 p-6 transition-colors duration-300 hover:border-brass hover:bg-cream">
+                  <Reveal delay={(i % 3) * 0.08} className="flex h-full flex-col rounded-3xl border border-ink/10 p-4 transition-colors duration-300 hover:border-brass sm:p-5">
+                    <ServiceMedia service={s} />
+                    <div className="mt-5 flex flex-1 items-start justify-between gap-6 px-1">
                     <div>
                       <h3 className="font-sans text-lg font-semibold tracking-normal">{s.name}</h3>
                       <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{s.text}</p>
@@ -88,6 +109,7 @@ export default function WorkshopPage() {
                         </>
                       )}
                     </p>
+                    </div>
                   </Reveal>
                 </li>
               ))}

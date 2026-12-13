@@ -54,7 +54,7 @@ export function PlayerDock({
                 </span>
                 <span className="mt-0.5 block truncate font-serif text-base leading-snug sm:text-lg">{product.name}</span>
                 <span className="block truncate text-[0.72rem] text-bone/60">
-                  {variant.name} · {formatCOP(product.price)}
+                  {product.variants.length > 1 ? `${variant.name} · ` : ""}{formatCOP(product.price)}
                 </span>
               </span>
             </Link>

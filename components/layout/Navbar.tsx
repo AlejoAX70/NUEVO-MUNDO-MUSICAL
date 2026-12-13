@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from 
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { useCart } from "@/components/cart/CartProvider";
 import { VibratingString } from "@/components/ui/VibratingString";
-import { families } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
 import { nav, site } from "@/lib/site";
@@ -53,6 +53,7 @@ function NavLink({
 }
 
 export function Navbar() {
+  const { families } = useCatalog();
   const { count, setOpen } = useCart();
   const { enabled, toggle, pluck } = useSound();
   const pathname = usePathname();

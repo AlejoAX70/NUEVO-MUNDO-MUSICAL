@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { Facebook, Instagram, MapPin, MessageCircle, Youtube } from "lucide-react";
-import { families } from "@/lib/catalog";
+import { loadCatalog } from "@/lib/storefront/catalog";
 import { site, whatsappLink } from "@/lib/site";
 import { Logo } from "./Logo";
 
-export function Footer() {
+export async function Footer() {
+  const { families } = await loadCatalog();
   return (
     <footer className="bg-night text-bone/75">
       <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-4 lg:px-12">
@@ -43,7 +44,7 @@ export function Footer() {
             {[
               ["/nosotros", "Nuestra historia"],
               ["/taller", "Taller de instrumentos"],
-              ["/catalogo?kits=1", "Combo Musical"],
+              ["/catalogo?familia=accesorios", "Accesorios"],
               ["/guitarra-del-cerro", "Guitarra del Cerro"],
               ["/ayuda#envios", "Envíos y entregas"],
               ["/ayuda#garantia", "Garantía"],
@@ -89,7 +90,7 @@ export function Footer() {
       </div>
       <div className="border-t border-bone/10">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-bone/45 sm:flex-row sm:justify-between sm:px-8 lg:px-12">
-          <span>© {new Date().getFullYear()} {site.name}. Pagos seguros con Wompi.</span>
+          <span>© {new Date().getFullYear()} {site.name}. Pagos seguros con Wompi · Crédito con Addi · Expedimos factura electrónica.</span>
           <span>Versión de muestra: productos, precios y datos de contacto son de ejemplo.</span>
         </div>
       </div>

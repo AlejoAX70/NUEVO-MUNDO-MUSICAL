@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta: negro de escenario, marfil de tecla y latón de instrumento */
+  /* Paleta: negro de escenario, marfil de tecla y latón de instrumento.
+     Los tres tonos «brass» y --shadow-glow se pisan desde lib/theme.ts (color del sitio). */
   --color-night: #0c0a08;
   --color-ink: #17130f;
   --color-ink-soft: #3a332b;

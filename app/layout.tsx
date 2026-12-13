@@ -6,6 +6,8 @@ import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
 import { Providers } from "@/components/Providers";
 import { site } from "@/lib/site";
+import { loadCatalog } from "@/lib/storefront/catalog";
+import { paletteCss } from "@/lib/theme";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -37,9 +39,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+// El catálogo viene del panel: se refresca cada minuto y al instante cuando el backend avisa (/api/revalidate)
+export const revalidate = 60;
+
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const catalog = await loadCatalog();
   return (
     <html lang="es-CO" className={`${fraunces.variable} ${instrument.variable}`}>
+      <head>
+        {/* Color del sitio: se cambia en lib/theme.ts */}
+        <style dangerouslySetInnerHTML={{ __html: paletteCss() }} />
+      </head>
       <body>
         <a
           href="#contenido"
@@ -47,7 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Saltar al contenido principal
         </a>
-        <Providers>
+        <Providers catalog={catalog}>
           <Navbar />
           <main id="contenido">{children}</main>
           <Footer />

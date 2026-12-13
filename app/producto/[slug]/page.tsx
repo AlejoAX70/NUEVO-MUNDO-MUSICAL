@@ -3,19 +3,24 @@ import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product/ProductDetail";
 import { ProductGrid } from "@/components/product/ProductGrid";
 import { Container } from "@/components/ui/Container";
-import { getProduct, products } from "@/lib/catalog";
+import { loadCatalog } from "@/lib/storefront/catalog";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  return (await loadCatalog()).products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const product = getProduct((await params).slug);
-  return product ? { title: product.name, description: product.blurb } : {};
+  const { slug } = await params;
+  const product = (await loadCatalog()).products.find((p) => p.slug === slug);
+  return product ? { title: product.name, description: product.blurb || undefined } : {};
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
-  const product = getProduct((await params).slug);
+  const { slug } = await params;
+  const { products } = await loadCatalog();
+  const product = products.find((p) => p.slug === slug);
   if (!product) notFound();
   const related = products.filter((p) => p.family === product.family && p.slug !== product.slug).slice(0, 4);
 

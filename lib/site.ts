@@ -53,7 +53,7 @@ export function whatsappLink(message: string) {
 
 export const nav = [
   { href: "/catalogo", label: "Instrumentos" },
-  { href: "/catalogo?kits=1", label: "Combo Musical" },
+  { href: "/catalogo?familia=accesorios", label: "Accesorios" },
   { href: "/guitarra-del-cerro", label: "Guitarra del Cerro" },
   { href: "/taller", label: "Taller" },
 ] as const;

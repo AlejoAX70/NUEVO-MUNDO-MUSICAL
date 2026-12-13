@@ -16,6 +16,10 @@ export interface WorkshopService {
   from?: boolean;
   /** No se recibe por transportadora: solo en la sede */
   inPersonOnly?: boolean;
+  /** Foto del servicio (ruta dentro de `public/`, p. ej. "/taller/calibracion.jpg"), horizontal */
+  photo?: string;
+  /** Video del servicio (ruta dentro de `public/` o dirección de un .mp4). La foto hace de portada. */
+  video?: string;
 }
 
 /** Diagnóstico: gratis en la sede; por videollamada (Meet) tiene costo y se abona a la reparación. */
@@ -42,6 +46,9 @@ export const workshopServices: WorkshopService[] = [
  * Sin foto queda el recuadro reservado, así la franja no cambia de tamaño al ponerla.
  */
 export interface PreampMic {
+  /** Con la tienda conectada: producto y variante del micrófono en el backend */
+  productId?: string;
+  variantId?: string;
   id: string;
   name: string;
   text: string;
@@ -53,10 +60,10 @@ export const PREAMP_SERVICE_ID = "preamplificacion";
 
 /**
  * A qué instrumentos se les ofrece al comprarlos: cuerdas acústicas que aún no traen
- * micrófono (ni las electroacústicas ni los combos).
+ * micrófono (no las electroacústicas).
  */
-export function canPreamp(p: { family: string; type: string; isKit?: boolean }) {
-  return p.family === "cuerdas" && !p.isKit && !/electroac/i.test(p.type);
+export function canPreamp(p: { family: string; type: string }) {
+  return p.family === "cuerdas" && !/electroac/i.test(p.type);
 }
 
 export function getPreampMic(id?: string) {

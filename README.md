@@ -14,8 +14,8 @@ Next.js 15 (App Router) · Tailwind CSS v4 (tokens en `app/globals.css`) · Fram
 
 | Ruta | Qué es |
 |------|--------|
-| `/` | Inicio: portada tipo afiche con el instrumento destacado, seis familias en forma de teclado, vitrina, combos musicales, taller, historia y sede |
-| `/catalogo?familia=&kits=1` | Listado con filtros (existencia, precio, combos, zurdos; nivel y marca se quitaron a pedido del cliente), orden y guía «Cómo elegir» por familia |
+| `/` | Inicio: portada tipo afiche con el instrumento destacado, seis familias en forma de teclado, vitrina, taller, historia y sede |
+| `/catalogo?familia=&tipo=` | Listado con filtros (existencia, precio; nivel y marca se quitaron a pedido del cliente), orden y guía «Cómo elegir» por familia |
 | `/producto/[slug]` | Ficha: acabados o tamaños como variantes, existencias, ficha técnica, qué incluye, «Completa tu equipo» |
 | `/taller` | Servicios con precio mínimo, proceso y orden de taller que se paga en la página |
 | `/taller/orden/[code]` | Seguimiento de la orden: historial, cotizaciones adicionales y precio final |
@@ -80,6 +80,31 @@ registrada y genere comisión. WhatsApp queda solo para preguntas.
 - Cotización adicional creada desde el panel, con pago por Wompi desde la página de la orden.
 - Comisión calculada sobre los cargos `service` pagados, sin los `shipping`.
 - Generar la guía de Envia desde el panel al confirmarse el pago (eso sí descuenta saldo).
+
+## Conexión con el backend (Storefront API)
+
+Con `STOREFRONT_API_URL` y `TENANT_API_KEY` (solo de servidor) la tienda deja de usar los datos de ejemplo. Sin ellas sigue funcionando como maqueta.
+
+| Módulo | Cómo quedó conectado |
+|---|---|
+| Catálogo | `lib/storefront/catalog.ts` lee `/categories`, `/catalog`, `/store-info` y `/services` una vez en el servidor (`app/layout.tsx`, ISR 60 s) y lo reparte con `components/CatalogProvider.tsx` (`useCatalog()`). Categoría = familia, subcategoría = tipo, variantes = tamaños. Lo editorial (descripción, ficha técnica, qué incluye, ilustración) no tiene campo en el backend: se toma de `lib/catalog.ts` cuando el producto se llama igual; un producto nuevo del panel sale sin esos bloques |
+| Fotos | `ProductPhoto.tsx` pone la foto del panel encima de la ilustración; si no hay foto queda el dibujo |
+| Pago | `app/api/checkout/route.ts` arma el intento (`/payments/intent`) en el servidor: el navegador solo manda qué lleva. Redirige al checkout web de Wompi y `/checkout/resultado` consulta el estado |
+| Micrófonos y envío | El backend no cobra servicios por carrito: son **productos** en las categorías «Pre-amplificación» y «Envíos» (producto «Envío a domicilio»), que la tienda no muestra como familias. Precio y existencias se cambian en el panel |
+| Contacto | `ContactForm.tsx` → `/api/storefront/contact` → bandeja «Mensajes» |
+| Diagnóstico por Meet | `MeetBooking.tsx`: horarios reales (`/availability`) del servicio virtual con reserva en línea, reserva (`/bookings`) y `/taller/cita/[token]` para consultar o cancelar |
+| Caché | `POST /api/revalidate` (cabecera `X-Revalidate-Secret` = `REVALIDATE_SECRET` = `SITE_REVALIDATE_SECRET` del backend); el backend la llama si `companies.storefront_url` apunta a la tienda |
+
+`app/api/storefront/[...path]/route.ts` es el proxy del navegador (lista cerrada de rutas). `scripts/seed-backend.mts` carga el catálogo de ejemplo, los cargos del checkout, el servicio de Meet, el horario y el profesional «Taller» en la empresa del admin que se le pase:
+
+```bash
+API_URL=http://localhost:3001/api/v1 ADMIN_EMAIL=... ADMIN_PASSWORD=... \
+  node --experimental-strip-types scripts/seed-backend.mts
+```
+
+**Sin conectar todavía** (el backend no lo tiene): la orden de taller con envíos cotizados y su seguimiento (`/taller/orden/[code]` sigue de ejemplo), el cobro del diagnóstico por Meet, los precios de los demás servicios del taller, datos de factura como campos propios (hoy viajan en la dirección del cliente), Addi, y descripción/ficha técnica por producto.
+
+**Fotos del producto.** El panel guarda hasta tres fotos por producto y la ficha las muestra como carrusel (`components/product/ProductGallery.tsx`): pasan solas cada 4 s, con puntos, flechas y deslizamiento en el celular. El backend entrega siempre las tres direcciones aunque la foto no exista, así que la ficha prueba cada una y solo muestra las que cargan; sin ninguna queda la ilustración. Al cambiar una foto en el panel cambia el `?v=` de la dirección y la tienda se refresca sola.
 
 ## Despliegue (AWS Amplify)
 

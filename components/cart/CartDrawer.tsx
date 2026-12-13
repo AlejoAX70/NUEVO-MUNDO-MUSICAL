@@ -133,7 +133,7 @@ export function CartDrawer() {
                           <Link href={`/producto/${l.slug}`} onClick={() => setOpen(false)} className="block text-sm font-semibold leading-snug text-ink hover:text-brass-deep">
                             {l.product.name}
                           </Link>
-                          <p className="mt-0.5 text-xs text-warmgray">{l.variant.name}</p>
+                          {l.product.variants.length > 1 && <p className="mt-0.5 text-xs text-warmgray">{l.variant.name}</p>}
                           {l.preamp && <p className="mt-0.5 text-xs text-brass-deep">Con pre-amplificación: {l.preamp.name} (+{formatCOP(l.preamp.price)})</p>}
                           <div className="mt-2.5 flex items-center justify-between">
                             <div className="inline-flex items-center rounded-full border border-ink/15">

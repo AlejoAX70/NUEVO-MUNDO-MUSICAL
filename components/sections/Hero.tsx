@@ -17,7 +17,7 @@ import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { useStage } from "@/components/stage/HeroStage";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { families } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { discountPercent, formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
 import { site } from "@/lib/site";
@@ -67,13 +67,13 @@ function Line({ children, i }: { children: React.ReactNode; i: number }) {
   );
 }
 
-const TICKER = families.map((f) => f.short);
-
 /**
  * Portada tipo afiche: titular enorme, un disco de latón con el instrumento encima,
  * pentagrama que se pulsa con el cursor y una cinta inclinada con las familias.
  */
 export function Hero() {
+  const { families } = useCatalog();
+  const TICKER = families.map((f) => f.short);
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { product, variant, setVariantId, addFeatured, setDocked } = useStage();
@@ -198,8 +198,8 @@ export function Hero() {
                 <Button href="/catalogo" variant="brass">
                   Ver instrumentos
                 </Button>
-                <Button href="/catalogo?kits=1" variant="outline-light">
-                  Ver combos
+                <Button href="/catalogo?familia=accesorios" variant="outline-light">
+                  Ver accesorios
                 </Button>
               </div>
             </motion.div>

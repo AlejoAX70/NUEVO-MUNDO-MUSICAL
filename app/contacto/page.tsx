@@ -4,7 +4,7 @@ import { StoreSection } from "@/components/sections/StoreSection";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Reveal } from "@/components/ui/Reveal";
-import { WhatsAppForm } from "@/components/ui/WhatsAppForm";
+import { ContactForm } from "@/components/sections/ContactForm";
 import { site, whatsappLink } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Contacto", description: "Escríbenos por WhatsApp, por correo o pasa por la sede." };
@@ -36,15 +36,7 @@ export default function ContactPage() {
             <Reveal delay={0.1} className="rounded-3xl bg-cream p-6 sm:p-9">
               <h2 className="text-2xl font-semibold">Déjanos tu mensaje</h2>
               <div className="mt-6">
-                <WhatsAppForm
-                  intro="Hola, les escribo desde la página."
-                  cta="Enviar por WhatsApp"
-                  fields={[
-                    { name: "nombre", label: "Tu nombre", required: true },
-                    { name: "motivo", label: "¿En qué te ayudamos?", type: "select", required: true, options: ["Elegir un instrumento", "Un pedido que ya hice", "Taller y reparaciones", "Cotización para institución", "Otro"] },
-                    { name: "mensaje", label: "Mensaje", type: "textarea", required: true },
-                  ]}
-                />
+                <ContactForm />
               </div>
             </Reveal>
           </div>

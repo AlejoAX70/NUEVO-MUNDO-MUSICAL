@@ -3,12 +3,13 @@
 import { MapPin, ShoppingBag, Video } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { useCart, type WorkshopLine } from "@/components/cart/CartProvider";
+import { useCatalog } from "@/components/CatalogProvider";
 import { formatCOP } from "@/lib/format";
 import { SHIP_INSTRUMENTS } from "@/lib/ship-countries";
 import { site } from "@/lib/site";
 import { DIAGNOSIS_ID, DIAGNOSIS_VIRTUAL_PRICE, workshopServices } from "@/lib/workshop";
 import { ShippingQuote, type ShippingChoice } from "./ShippingQuote";
-import { VIRTUAL_DIAGNOSIS_EVENT } from "./VirtualDiagnosisButton";
+import { MEET_BOOKING_EVENT, VIRTUAL_DIAGNOSIS_EVENT } from "./VirtualDiagnosisButton";
 
 /**
  * Arma la orden de taller y la manda al carrito: precio mínimo del servicio + envíos.
@@ -22,6 +23,8 @@ export function WorkshopOrderBuilder() {
   const [problem, setProblem] = useState("");
   const [shipping, setShipping] = useState<ShippingChoice | null>({ mode: "sede", from: "sede" });
 
+  // Con la agenda conectada el diagnóstico virtual no pasa por la orden: se agenda en el calendario
+  const { meet, connected } = useCatalog();
   const [diagMode, setDiagMode] = useState<"sede" | "virtual">("sede");
   const [meetDate, setMeetDate] = useState("");
   const [meetTime, setMeetTime] = useState("");
@@ -77,7 +80,7 @@ export function WorkshopOrderBuilder() {
   }
   const total = lines.reduce((n, l) => n + l.amount, 0);
   // Por transportadora hacen falta los dos trayectos para poder pagar
-  const ready = noCourier || (!!shipping && (shipping.mode === "sede" || (!!shipping.inbound && !!shipping.outbound)));
+  const ready = !(virtual && meet) && (noCourier || (!!shipping && (shipping.mode === "sede" || (!!shipping.inbound && !!shipping.outbound))));
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -177,7 +180,15 @@ export function WorkshopOrderBuilder() {
                   </label>
                 ))}
               </div>
-              {virtual && (
+              {virtual && meet && (
+                <div className="mt-4 rounded-2xl border border-ink/10 bg-bone p-4">
+                  <p className="text-sm leading-relaxed text-ink-soft">La videollamada se agenda en el calendario del taller, con los horarios libres de hoy en adelante.</p>
+                  <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(MEET_BOOKING_EVENT))} className="mt-3 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-ink px-5 text-sm font-semibold text-bone transition-colors hover:bg-brass-deep">
+                    <Video className="size-4" /> Elegir día y hora
+                  </button>
+                </div>
+              )}
+              {virtual && !meet && (
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <label className="block text-sm font-medium">
                     ¿Qué día te queda bien?
@@ -205,7 +216,7 @@ export function WorkshopOrderBuilder() {
       </fieldset>
 
       <div className="rounded-3xl bg-night p-5 text-bone sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brass-soft">Lo que pagas hoy</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brass-soft">{connected ? "Valor de tu orden" : "Lo que pagas hoy"}</p>
         <ul className="mt-3 space-y-2 text-sm">
           {lines.map((l) => (
             <li key={l.title} className="flex items-start justify-between gap-4">

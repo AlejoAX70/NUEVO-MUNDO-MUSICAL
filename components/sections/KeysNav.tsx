@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { families } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { EASE, viewportOnce } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 
@@ -16,6 +16,7 @@ const BLACK_AFTER = [0, 1, 3, 4];
 
 /** Las familias de instrumentos como un teclado: cada tecla baja al tocarla. */
 export function KeysNav() {
+  const { families } = useCatalog();
   const { pluck } = useSound();
   return (
     <section id="familias" className="relative bg-bone py-20 lg:py-28">

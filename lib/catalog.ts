@@ -67,7 +67,7 @@ export const families: Family[] = [
     label: "Guitarras y bajos eléctricos",
     short: "Eléctricas y bajos",
     art: "electrica",
-    blurb: "Guitarras eléctricas y bajos, para diestros y zurdos.",
+    blurb: "Guitarras eléctricas y bajos, revisados y calibrados en el taller.",
     guide:
       "Fíjate en el tipo de pastillas: las simples suenan brillantes y las dobles, más gruesas. En bajos, un mástil delgado se deja tocar más rápido. Todo sale calibrado de nuestro taller.",
   },
@@ -115,9 +115,13 @@ export interface Variant {
   /** Color del acabado: tiñe la ilustración y la muestra */
   hex: string;
   stock: number;
+  /** Precio propio de la variante, si es distinto al del producto */
+  price?: number;
 }
 
 export interface Product {
+  /** Id del producto en el backend (solo con la tienda conectada) */
+  id?: string;
   slug: string;
   name: string;
   /** Referencia del fabricante, aparte del nombre para que el título se lea */
@@ -131,8 +135,10 @@ export interface Product {
   price: number;
   compareAt?: number;
   level: Level;
-  leftHanded?: boolean;
-  isKit?: boolean;
+  /** Foto real (ruta dentro de `public/`, cuadrada). Sin foto se muestra la ilustración. */
+  photo?: string;
+  /** Hasta tres fotos para el carrusel de la ficha (la primera es `photo`). */
+  photos?: string[];
   isNew?: boolean;
   /** Tiene demo de sonido (pendiente de grabar en tienda) */
   hasDemo?: boolean;
@@ -154,7 +160,7 @@ const RED = "#b1332b";
 const BLUE = "#2f5d8c";
 const BRASS = "#d1a13b";
 
-export const products: Product[] = [
+const rawProducts: Product[] = [
   {
     slug: "guitarra-electroacustica-andina-a40",
     name: "Guitarra electroacústica Andina A40",
@@ -251,32 +257,6 @@ export const products: Product[] = [
     warrantyMonths: 12,
   },
   {
-    slug: "guitarra-electrica-tairona-st1-zurda",
-    name: "Guitarra eléctrica Tairona ST-1 para zurdos",
-    ref: "TAI-ST1-LH",
-    brand: "Tairona",
-    family: "electricas",
-    type: "Eléctrica",
-    art: "electrica",
-    price: 1_320_000,
-    level: "intermedio",
-    leftHanded: true,
-    variants: [{ id: "negro", name: "Negro", hex: BLACK, stock: 2 }],
-    blurb: "La ST-1 construida para mano izquierda, no adaptada.",
-    description:
-      "Mismo instrumento, cuerpo y cejuela hechos para zurdos. Controles, palanca y salida quedan donde deben quedar.",
-    specs: [
-      ["Cuerpo", "Álamo"],
-      ["Mástil", "Arce, perfil en C"],
-      ["Pastillas", "3 simples (S-S-S)"],
-      ["Puente", "Trémolo de 6 tornillos"],
-      ["Mano", "Zurda"],
-    ],
-    includes: ["Guitarra", "Palanca de trémolo", "Llaves de ajuste"],
-    complements: ["amplificador-onda-20", "cable-instrumento-3m"],
-    warrantyMonths: 12,
-  },
-  {
     slug: "bajo-electrico-tairona-jb4",
     name: "Bajo eléctrico Tairona JB-4",
     ref: "TAI-JB4",
@@ -335,33 +315,6 @@ export const products: Product[] = [
     warrantyMonths: 6,
   },
   {
-    slug: "kit-mi-primera-guitarra",
-    name: "Combo Mi primera guitarra",
-    ref: "KIT-GTR-01",
-    brand: "Bambuco",
-    family: "cuerdas",
-    sub: "clasicas",
-    type: "Combo musical",
-    art: "acustica",
-    price: 520_000,
-    compareAt: 587_000,
-    level: "principiante",
-    isKit: true,
-    variants: [{ id: "natural", name: "Natural", hex: CREAMY, stock: 7 }],
-    blurb: "Guitarra clásica, funda, afinador y cuerdas de repuesto.",
-    description:
-      "Todo lo que se necesita para la primera clase, ya armado y con la guitarra calibrada en el taller. Sale más barato que comprar cada cosa por separado.",
-    specs: [
-      ["Guitarra", "Bambuco C10, cuerdas de nylon"],
-      ["Funda", "Acolchada de 10 mm"],
-      ["Afinador", "De pinza, cromático"],
-      ["Repuesto", "Juego de cuerdas de nylon"],
-    ],
-    includes: ["Guitarra clásica Bambuco C10", "Funda acolchada", "Afinador de pinza", "Juego de cuerdas", "Calibración en taller"],
-    complements: [],
-    warrantyMonths: 12,
-  },
-  {
     slug: "piano-digital-cumbre-p88",
     name: "Piano digital Cumbre P88",
     ref: "CUM-P88",
@@ -415,33 +368,6 @@ export const products: Product[] = [
     ],
     includes: ["Teclado", "Adaptador", "Atril"],
     complements: ["audifonos-de-estudio-onda-h1"],
-    warrantyMonths: 12,
-  },
-  {
-    slug: "kit-teclado-para-empezar",
-    name: "Combo Teclado para empezar",
-    ref: "KIT-KEY-01",
-    brand: "Cumbre",
-    family: "teclados",
-    type: "Combo musical",
-    art: "teclado",
-    price: 990_000,
-    compareAt: 1_105_000,
-    level: "principiante",
-    isKit: true,
-    isNew: true,
-    variants: [{ id: "negro", name: "Negro", hex: BLACK, stock: 5 }],
-    blurb: "Teclado de 61 teclas, base en X, audífonos y funda.",
-    description:
-      "El teclado K61 con lo que casi siempre toca comprar después: la base, unos audífonos para no pelear en casa y la funda para llevarlo a clase.",
-    specs: [
-      ["Teclado", "Cumbre K61, 61 teclas sensitivas"],
-      ["Base", "En X, altura ajustable"],
-      ["Audífonos", "Cerrados, cable de 2 m"],
-      ["Funda", "Acolchada con bolsillo"],
-    ],
-    includes: ["Teclado Cumbre K61", "Adaptador", "Base en X", "Audífonos", "Funda"],
-    complements: [],
     warrantyMonths: 12,
   },
   {
@@ -815,6 +741,18 @@ export const products: Product[] = [
     warrantyMonths: 1,
   },
 ];
+
+/**
+ * El cliente no quiere que se elija color: los acabados de un mismo instrumento se juntan en
+ * una sola variante (la primera, con las existencias sumadas). Los tamaños sí se conservan.
+ */
+function withoutColors(p: Product): Product {
+  if (new Set(p.variants.map((v) => v.hex)).size <= 1) return p;
+  const first = p.variants.find((v) => v.stock > 0) ?? p.variants[0];
+  return { ...p, variants: [{ ...first, id: p.variants[0].id, name: "Único", stock: p.variants.reduce((n, v) => n + v.stock, 0) }] };
+}
+
+export const products: Product[] = rawProducts.map(withoutColors);
 
 export function getProduct(slug: string) {
   return products.find((p) => p.slug === slug);

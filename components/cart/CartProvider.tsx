@@ -1,9 +1,10 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { getProduct, type Product, type Variant } from "@/lib/catalog";
+import { type Product, type Variant } from "@/lib/catalog";
+import { useCatalog } from "@/components/CatalogProvider";
 import { useSound } from "@/lib/sound";
-import { getPreampMic, type PreampMic } from "@/lib/workshop";
+import { type PreampMic } from "@/lib/workshop";
 
 export interface CartLine {
   slug: string;
@@ -55,6 +56,8 @@ interface CartContext {
   setQty: (slug: string, variantId: string, qty: number, mic?: string) => void;
   remove: (slug: string, variantId: string, mic?: string) => void;
   clear: () => void;
+  /** Vacía solo los productos (al aprobarse el pago): la orden de taller no se paga en línea y se conserva */
+  clearLines: () => void;
 }
 
 const Ctx = createContext<CartContext | null>(null);
@@ -66,6 +69,7 @@ const same = (l: CartLine, slug: string, variantId: string, mic?: string) =>
   l.slug === slug && l.variantId === variantId && (l.mic ?? "") === (mic ?? "");
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const { getProduct, getMic } = useCatalog();
   const [raw, setRaw] = useState<CartLine[]>([]);
   const [workshop, setWorkshopState] = useState<WorkshopDraft | null>(null);
   const [ready, setReady] = useState(false);
@@ -128,12 +132,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setWorkshopState(null);
   }, []);
 
+  const clearLines = useCallback(() => setRaw([]), []);
+
   const value = useMemo<CartContext>(() => {
     const lines = raw.flatMap<ResolvedLine>((l) => {
       const product = getProduct(l.slug);
       const variant = product?.variants.find((v) => v.id === l.variantId);
-      const preamp = getPreampMic(l.mic);
-      return product && variant ? [{ ...l, product, variant, preamp, total: (product.price + (preamp?.price ?? 0)) * l.qty }] : [];
+      const preamp = getMic(l.mic);
+      return product && variant ? [{ ...l, product, variant, preamp, total: ((variant.price ?? product.price) + (preamp?.price ?? 0)) * l.qty }] : [];
     });
     const subtotal = lines.reduce((n, l) => n + l.total, 0);
     const workshopTotal = workshop?.lines.reduce((n, l) => n + l.amount, 0) ?? 0;
@@ -151,8 +157,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       setQty,
       remove,
       clear,
+      clearLines,
     };
-  }, [raw, workshop, setWorkshop, open, add, setQty, remove, clear]);
+  }, [raw, workshop, setWorkshop, open, add, setQty, remove, clear, clearLines, getProduct, getMic]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
