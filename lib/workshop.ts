@@ -34,3 +34,25 @@ export const workshopServices: WorkshopService[] = [
   { id: "pintura", name: "Pintura", text: "Acabado nuevo para tu instrumento.", min: null },
   { id: "restauracion", name: "Restauración de acústicos", text: "Devolvemos a la vida instrumentos acústicos golpeados o guardados por años.", min: null },
 ];
+
+/**
+ * Micrófonos para la pre-amplificación (EJEMPLO: nombres y precios inventados; se cambian por
+ * los que el taller tenga disponibles). El precio del servicio depende del micrófono.
+ * `photo`: ruta dentro de `public/` (p. ej. "/taller/micros/piezo.jpg"), foto cuadrada.
+ * Sin foto queda el recuadro reservado, así la franja no cambia de tamaño al ponerla.
+ */
+export interface PreampMic {
+  id: string;
+  name: string;
+  text: string;
+  price: number;
+  photo?: string;
+}
+
+export const PREAMP_SERVICE_ID = "preamplificacion";
+
+export const preampMics: PreampMic[] = [
+  { id: "piezo", name: "Piezo pasivo", text: "Bajo el puente, sin pilas.", price: 200_000 },
+  { id: "preamp-eq", name: "Preamp con ecualizador", text: "Con afinador y control de tono.", price: 280_000 },
+  { id: "doble", name: "Doble sistema", text: "Piezo y micrófono interno.", price: 420_000 },
+];

@@ -26,6 +26,12 @@ export function WorkshopOrderBuilder() {
   const [meetDate, setMeetDate] = useState("");
   const [meetTime, setMeetTime] = useState("");
 
+  // `/taller?servicio=<id>#solicitud` (p. ej. desde la franja de pre-amplificación del catálogo)
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("servicio");
+    if (wanted && workshopServices.some((x) => x.id === wanted)) setServiceId(wanted);
+  }, []);
+
   // El botón «Agendar diagnóstico virtual» de la página deja esa opción elegida
   useEffect(() => {
     const pick = () => {

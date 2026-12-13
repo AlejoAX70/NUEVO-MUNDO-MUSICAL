@@ -8,6 +8,7 @@ import { Container } from "@/components/ui/Container";
 import { families, getFamily, products, totalStock } from "@/lib/catalog";
 import { formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
+import { PreampBanner } from "@/components/sections/PreampBanner";
 import { ProductCard } from "./ProductCard";
 
 type Sort = "destacados" | "precio-asc" | "precio-desc" | "nuevos" | "descuento";
@@ -245,6 +246,8 @@ export function CatalogView({
                 </AnimatePresence>
               </ul>
             )}
+
+            {family === "cuerdas" && <PreampBanner />}
 
             {fam && (
               <div className="mt-20 rounded-3xl bg-cream p-7 sm:p-10">
