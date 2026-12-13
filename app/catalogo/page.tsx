@@ -8,8 +8,8 @@ export const metadata: Metadata = {
   description: "Guitarras, bajos, baterías, audio, teclados y accesorios.",
 };
 
-export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ familia?: string; kits?: string }> }) {
-  const { familia, kits } = await searchParams;
+export default async function CatalogPage({ searchParams }: { searchParams: Promise<{ familia?: string; kits?: string; tipo?: string }> }) {
+  const { familia, kits, tipo } = await searchParams;
   const family = familia ? getFamily(familia) : undefined;
   return (
     <>
@@ -18,7 +18,12 @@ export default async function CatalogPage({ searchParams }: { searchParams: Prom
         title={kits ? "Combo Musical" : (family?.label ?? "Todos los instrumentos")}
         intro={kits ? "Instrumento y accesorios en una sola compra, calibrados en el taller." : (family?.blurb ?? "Todo sale revisado de nuestro taller. Filtra por precio, o escríbenos y te ayudamos a elegir.")}
       />
-      <CatalogView key={`${family?.id ?? "todo"}-${kits ?? ""}`} initialFamily={family?.id} initialKits={!!kits} />
+      <CatalogView
+        key={`${family?.id ?? "todo"}-${kits ?? ""}-${tipo ?? ""}`}
+        initialFamily={family?.id}
+        initialKits={!!kits}
+        initialSub={family?.subfamilies?.some((s) => s.id === tipo) ? tipo : undefined}
+      />
     </>
   );
 }

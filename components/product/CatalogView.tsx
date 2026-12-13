@@ -22,8 +22,22 @@ const SORTS: { id: Sort; label: string }[] = [
 
 const PRICE_STEPS = [300_000, 1_000_000, 2_000_000];
 
-export function CatalogView({ initialFamily, initialKits }: { initialFamily?: string; initialKits?: boolean }) {
-  const [family, setFamily] = useState<string | undefined>(initialFamily);
+export function CatalogView({
+  initialFamily,
+  initialKits,
+  initialSub,
+}: {
+  initialFamily?: string;
+  initialKits?: boolean;
+  initialSub?: string;
+}) {
+  const [family, setFamilyState] = useState<string | undefined>(initialFamily);
+  // Tipo dentro de la familia (tiples, requintos…): se reinicia al cambiar de familia.
+  const [sub, setSub] = useState<string | undefined>(initialSub);
+  const setFamily = (id: string | undefined) => {
+    setFamilyState(id);
+    setSub(undefined);
+  };
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
   const [kits, setKits] = useState(!!initialKits);
   const [lefty, setLefty] = useState(false);
@@ -36,12 +50,13 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
       products.filter(
         (p) =>
           (!family || p.family === family) &&
+          (!sub || p.sub === sub) &&
           (!kits || p.isKit) &&
           (!lefty || p.leftHanded) &&
           (!onlyAvailable || totalStock(p) > 0) &&
           (maxPrice === null || p.price <= maxPrice)
       ),
-    [family, kits, lefty, onlyAvailable, maxPrice]
+    [family, sub, kits, lefty, onlyAvailable, maxPrice]
   );
 
   const list = useMemo(() => {
@@ -62,8 +77,14 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
   }, [base, sort]);
 
   const fam = family ? getFamily(family) : undefined;
-  const active = (maxPrice !== null ? 1 : 0) + (kits ? 1 : 0) + (lefty ? 1 : 0);
+  const subs = fam?.subfamilies ?? [];
+  const subLabel = subs.find((x) => x.id === sub)?.label;
+  // Cuántos hay de cada tipo en la familia (con «solo lo que hay en existencia»).
+  const subCount = (id: string) =>
+    products.filter((p) => p.family === family && p.sub === id && (!onlyAvailable || totalStock(p) > 0)).length;
+  const active = (sub ? 1 : 0) + (maxPrice !== null ? 1 : 0) + (kits ? 1 : 0) + (lefty ? 1 : 0);
   const clear = () => {
+    setSub(undefined);
     setMaxPrice(null);
     setKits(false);
     setLefty(false);
@@ -72,6 +93,31 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
   const check = "size-4 shrink-0 cursor-pointer accent-[var(--color-brass-deep)]";
   const filters = (
     <div className="space-y-8">
+      {subs.length > 0 && (
+        <nav aria-label="Tipo de instrumento">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-warmgray">Tipo de instrumento</p>
+          <ul className="mt-3 space-y-0.5">
+            {[{ id: undefined as string | undefined, label: `Todo en ${fam!.short.toLowerCase()}` }, ...subs].map((x) => {
+              const selected = sub === x.id;
+              const n = x.id ? subCount(x.id) : null;
+              return (
+                <li key={x.id ?? "todo"}>
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setSub(x.id)}
+                    className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors ${selected ? "bg-ink font-semibold text-bone" : "text-ink-soft hover:bg-cream hover:text-ink"}`}
+                  >
+                    <span>{x.label}</span>
+                    {n !== null && <span className={`text-xs tabular-nums ${selected ? "text-bone/70" : "text-warmgray"}`}>{n}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
+
       <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl bg-cream p-4 text-sm font-medium">
         Solo lo que hay en existencia
         <input type="checkbox" checked={onlyAvailable} onChange={(e) => setOnlyAvailable(e.target.checked)} className={check} />
@@ -154,7 +200,7 @@ export function CatalogView({ initialFamily, initialKits }: { initialFamily?: st
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 pb-5">
               <p className="text-sm text-ink-soft" aria-live="polite">
                 <strong className="font-semibold text-ink">{list.length}</strong> {list.length === 1 ? "producto" : "productos"}
-                {fam ? ` en ${fam.label.toLowerCase()}` : ""}
+                {subLabel ? ` en ${subLabel.toLowerCase()}` : fam ? ` en ${fam.label.toLowerCase()}` : ""}
               </p>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setPanel(true)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/20 px-4 text-sm font-medium lg:hidden">

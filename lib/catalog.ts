@@ -37,6 +37,8 @@ export interface Family {
   blurb: string;
   /** Cómo elegir: texto de guía al pie del listado */
   guide: string;
+  /** Tipos de instrumento de la familia: lista del menú lateral del catálogo */
+  subfamilies?: { id: string; label: string }[];
 }
 
 export const families: Family[] = [
@@ -45,9 +47,20 @@ export const families: Family[] = [
     label: "Guitarras y otras cuerdas",
     short: "Guitarras y cuerdas",
     art: "acustica",
-    blurb: "Acústicas, electroacústicas, clásicas, ukuleles y violines.",
+    blurb: "Guitarras, tiples, requintos, bandolas, cuatros, charangos, ukuleles y violines.",
     guide:
-      "Para empezar, una guitarra de cuerdas de nylon es más amable con los dedos. Si vas a tocar con banda o quieres amplificarte, mira las electroacústicas. En violines, el tamaño depende del largo del brazo: tráelo a la sede y lo medimos contigo.",
+      "Para empezar, una guitarra de cuerdas de nylon es más amable con los dedos. Si vas a tocar con banda o quieres amplificarte, mira las electroacústicas. En violines, el tamaño depende del largo del brazo: tráelo a la sede y lo medimos contigo. Para música andina colombiana, el trío clásico es bandola, tiple y guitarra.",
+    subfamilies: [
+      { id: "acusticas", label: "Guitarras acústicas y electroacústicas" },
+      { id: "clasicas", label: "Guitarras clásicas" },
+      { id: "tiples", label: "Tiples" },
+      { id: "requintos", label: "Requintos" },
+      { id: "bandolas", label: "Bandolas" },
+      { id: "cuatros", label: "Cuatros" },
+      { id: "charangos", label: "Charangos" },
+      { id: "ukuleles", label: "Ukuleles" },
+      { id: "violines", label: "Violines" },
+    ],
   },
   {
     id: "electricas",
@@ -111,6 +124,8 @@ export interface Product {
   ref: string;
   brand: string;
   family: string;
+  /** Tipo dentro de la familia (`Family.subfamilies`) */
+  sub?: string;
   type: string;
   art: ArtKey;
   price: number;
@@ -146,6 +161,7 @@ export const products: Product[] = [
     ref: "AND-A40CE",
     brand: "Andina",
     family: "cuerdas",
+    sub: "acusticas",
     type: "Electroacústica",
     art: "acustica",
     price: 890_000,
@@ -179,6 +195,7 @@ export const products: Product[] = [
     ref: "BAM-C10",
     brand: "Bambuco",
     family: "cuerdas",
+    sub: "clasicas",
     type: "Clásica (nylon)",
     art: "acustica",
     price: 420_000,
@@ -294,6 +311,7 @@ export const products: Product[] = [
     ref: "SAB-UK21",
     brand: "Sabana",
     family: "cuerdas",
+    sub: "ukuleles",
     type: "Ukulele",
     art: "ukulele",
     price: 185_000,
@@ -322,6 +340,7 @@ export const products: Product[] = [
     ref: "KIT-GTR-01",
     brand: "Bambuco",
     family: "cuerdas",
+    sub: "clasicas",
     type: "Combo musical",
     art: "acustica",
     price: 520_000,
@@ -479,11 +498,141 @@ export const products: Product[] = [
     warrantyMonths: 6,
   },
   {
+    slug: "tiple-bambuco-t12",
+    name: "Tiple Bambuco T12",
+    ref: "BAM-T12",
+    brand: "Bambuco",
+    family: "cuerdas",
+    sub: "tiples",
+    type: "Tiple",
+    art: "acustica",
+    price: 480_000,
+    level: "principiante",
+    variants: [{ id: "natural", name: "Natural", hex: WOOD, stock: 6 }],
+    blurb: "Doce cuerdas en cuatro órdenes: el acompañante del bambuco y el pasillo.",
+    description:
+      "El tiple colombiano lleva doce cuerdas metálicas agrupadas de a tres. Sale de nuestro banco con la acción baja y los órdenes octavados afinados, listo para rasguear.",
+    specs: [
+      ["Cuerdas", "12 metálicas, 4 órdenes triples"],
+      ["Tapa", "Pino abeto"],
+      ["Aros y fondo", "Cedro"],
+      ["Diapasón", "Nogal, 17 trastes"],
+    ],
+    includes: ["Tiple", "Funda"],
+    complements: ["afinador-de-pinza-clave"],
+    warrantyMonths: 12,
+  },
+  {
+    slug: "requinto-bambuco-r10",
+    name: "Requinto Bambuco R10",
+    ref: "BAM-R10",
+    brand: "Bambuco",
+    family: "cuerdas",
+    sub: "requintos",
+    type: "Requinto",
+    art: "acustica",
+    price: 450_000,
+    level: "intermedio",
+    variants: [{ id: "natural", name: "Natural", hex: CREAMY, stock: 4 }],
+    blurb: "Más pequeño y agudo que el tiple, para puntear melodías.",
+    description:
+      "Requinto de doce cuerdas en cuatro órdenes triples, de caja más chica y afinación más alta que el tiple. Ideal para llevar la melodía en el trío andino.",
+    specs: [
+      ["Cuerdas", "12 metálicas, 4 órdenes triples"],
+      ["Tapa", "Pino abeto"],
+      ["Aros y fondo", "Cedro"],
+      ["Escala", "Corta"],
+    ],
+    includes: ["Requinto", "Funda"],
+    complements: ["afinador-de-pinza-clave"],
+    warrantyMonths: 12,
+  },
+  {
+    slug: "bandola-andina-cauca-b12",
+    name: "Bandola andina Cauca B12",
+    ref: "CAU-B12",
+    brand: "Cauca",
+    family: "cuerdas",
+    sub: "bandolas",
+    type: "Bandola andina",
+    art: "acustica",
+    price: 690_000,
+    compareAt: 760_000,
+    level: "intermedio",
+    isNew: true,
+    variants: [{ id: "natural", name: "Natural", hex: SUNBURST, stock: 3 }],
+    blurb: "Seis órdenes dobles y caja en forma de pera; se toca con plectro.",
+    description:
+      "La voz cantante de la música andina colombiana. Doce cuerdas metálicas en seis órdenes, puente compensado y trastes nivelados en nuestro taller para que el trémolo salga parejo.",
+    specs: [
+      ["Cuerdas", "12 metálicas, 6 órdenes dobles"],
+      ["Tapa", "Pino abeto"],
+      ["Aros y fondo", "Palo de rosa laminado"],
+      ["Incluye", "Plectro de carey sintético"],
+    ],
+    includes: ["Bandola", "Estuche semirrígido", "Plectro"],
+    complements: ["afinador-de-pinza-clave"],
+    warrantyMonths: 12,
+  },
+  {
+    slug: "cuatro-llanero-arauca",
+    name: "Cuatro llanero Arauca",
+    ref: "ARA-C4",
+    brand: "Arauca",
+    family: "cuerdas",
+    sub: "cuatros",
+    type: "Cuatro",
+    art: "ukulele",
+    price: 360_000,
+    level: "principiante",
+    variants: [
+      { id: "natural", name: "Natural", hex: WOOD, stock: 7 },
+      { id: "sombreado", name: "Sombreado", hex: SUNBURST, stock: 2 },
+    ],
+    blurb: "Cuatro cuerdas de nylon: el corazón del joropo.",
+    description:
+      "Cuatro llanero de cuerdas de nylon, con el tamaño y el golpe justos para el joropo y el pasaje. Liviano y resistente para llevar a la parranda.",
+    specs: [
+      ["Cuerdas", "4, nylon"],
+      ["Tapa", "Cedro"],
+      ["Aros y fondo", "Cedro"],
+      ["Clavijas", "De madera"],
+    ],
+    includes: ["Cuatro", "Funda"],
+    complements: ["afinador-de-pinza-clave"],
+    warrantyMonths: 6,
+  },
+  {
+    slug: "charango-andes-ch10",
+    name: "Charango Andes CH10",
+    ref: "AND-CH10",
+    brand: "Andes",
+    family: "cuerdas",
+    sub: "charangos",
+    type: "Charango",
+    art: "ukulele",
+    price: 520_000,
+    level: "intermedio",
+    variants: [{ id: "natural", name: "Natural", hex: CREAMY, stock: 0 }],
+    blurb: "Diez cuerdas en cinco órdenes y un sonido brillante.",
+    description:
+      "Charango de caja tallada en una sola pieza, con diez cuerdas de nylon en cinco órdenes dobles. Por ahora agotado; escríbenos y te avisamos cuando llegue.",
+    specs: [
+      ["Cuerdas", "10 nylon, 5 órdenes dobles"],
+      ["Caja", "Tallada en una pieza"],
+      ["Tapa", "Pino abeto"],
+    ],
+    includes: ["Charango", "Funda"],
+    complements: ["afinador-de-pinza-clave"],
+    warrantyMonths: 6,
+  },
+  {
     slug: "violin-bambuco-estudio",
     name: "Violín Bambuco Estudio",
     ref: "BAM-V44",
     brand: "Bambuco",
     family: "cuerdas",
+    sub: "violines",
     type: "Violín",
     art: "violin",
     price: 640_000,
