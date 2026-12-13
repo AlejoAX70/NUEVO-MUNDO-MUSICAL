@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { Menu, ShoppingBag, Volume2, VolumeX, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { useCart } from "@/components/cart/CartProvider";
 import { VibratingString } from "@/components/ui/VibratingString";
@@ -17,12 +17,29 @@ import { Logo } from "./Logo";
 
 const NOTES = [0, 2, 4, 7, 9];
 
-function NavLink({ href, label, index }: { href: string; label: string; index: number }) {
+function NavLink({
+  href,
+  label,
+  index,
+  onClick,
+  onPointerDown,
+  expanded,
+}: {
+  href: string;
+  label: string;
+  index: number;
+  onClick?: (e: MouseEvent<HTMLAnchorElement>) => void;
+  onPointerDown?: (e: PointerEvent<HTMLAnchorElement>) => void;
+  expanded?: boolean;
+}) {
   const [hits, setHits] = useState(0);
   const { pluck } = useSound();
   return (
     <Link
       href={href}
+      onClick={onClick}
+      onPointerDown={onPointerDown}
+      aria-expanded={expanded}
       onPointerEnter={() => {
         setHits((n) => n + 1);
         pluck(NOTES[index % NOTES.length]);
@@ -44,7 +61,30 @@ export function Navbar() {
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
   const noteLeft = useTransform(progress, (v) => `${v * 100}%`);
 
-  useEffect(() => setMenu(false), [pathname]);
+  // Panel de familias (escritorio y tablet en horizontal). Va por estado y no por :hover,
+  // porque en pantallas táctiles el hover se queda pegado y el panel no se cerraba.
+  const [fam, setFam] = useState(false);
+  const famRef = useRef<HTMLDivElement>(null);
+  const byTouch = useRef(false);
+
+  useEffect(() => {
+    setMenu(false);
+    setFam(false);
+  }, [pathname]);
+  // Tocar fuera del panel lo cierra
+  useEffect(() => {
+    if (!fam) return;
+    const onDown = (e: globalThis.PointerEvent) => {
+      if (!famRef.current?.contains(e.target as Node)) setFam(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setFam(false);
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [fam]);
   useEffect(() => {
     document.body.style.overflow = menu ? "hidden" : "";
     return () => {
@@ -70,15 +110,45 @@ export function Navbar() {
           <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
             {nav.map((item, i) =>
               i === 0 ? (
-                <div key={item.href} className="group relative">
-                  <NavLink {...item} index={i} />
+                <div
+                  key={item.href}
+                  ref={famRef}
+                  className="relative"
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setFam(true)}
+                  onPointerLeave={(e) => e.pointerType === "mouse" && setFam(false)}
+                  onFocus={(e) => (e.target as HTMLElement).matches(":focus-visible") && setFam(true)}
+                  onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && setFam(false)}
+                >
+                  <NavLink
+                    {...item}
+                    index={i}
+                    expanded={fam}
+                    onPointerDown={(e) => {
+                      byTouch.current = e.pointerType !== "mouse";
+                    }}
+                    onClick={(e) => {
+                      // Con el dedo: el primer toque abre el panel; el segundo va al catálogo.
+                      if (byTouch.current && !fam) {
+                        e.preventDefault();
+                        setFam(true);
+                      } else {
+                        setFam(false);
+                      }
+                    }}
+                  />
                   {/* Panel de familias */}
-                  <div className="invisible absolute left-1/2 top-full w-[640px] -translate-x-1/2 translate-y-2 pt-4 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  <div
+                    className={`absolute left-1/2 top-full w-[640px] -translate-x-1/2 pt-4 transition-all duration-300 ${fam ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0"}`}
+                  >
                     <div className="grid grid-cols-2 gap-1 rounded-3xl border border-ink/10 bg-bone p-3 shadow-lift">
                       {families.map((f) => (
                         <Link
                           key={f.id}
                           href={`/catalogo?familia=${f.id}`}
+                          onClick={(e) => {
+                            setFam(false);
+                            e.currentTarget.blur();
+                          }}
                           className="flex items-center gap-3 rounded-2xl p-2.5 transition-colors duration-200 hover:bg-cream"
                         >
                           <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-cream text-ink">
@@ -159,7 +229,9 @@ export function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
-            className="glass fixed inset-x-0 bottom-0 top-[104px] z-40 overflow-y-auto px-6 py-8 lg:hidden"
+            // Cualquier enlace del menú lo cierra, aunque lleve a la misma página con otro filtro
+            onClick={(e) => (e.target as HTMLElement).closest("a") && setMenu(false)}
+            className="fixed inset-x-0 bottom-0 top-[104px] z-40 overflow-y-auto bg-bone px-6 py-8 lg:hidden"
           >
             <ul className="space-y-1">
               {nav.map((item, i) => (
