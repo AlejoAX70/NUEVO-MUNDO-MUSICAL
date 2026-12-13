@@ -119,7 +119,7 @@ export function CheckoutView() {
             <h2 className="text-xl font-semibold">Tu pedido</h2>
             <ul className="mt-4 divide-y divide-ink/10">
               {lines.map((l) => (
-                <li key={`${l.slug}::${l.variantId}`} className="flex items-center gap-3 py-3">
+                <li key={`${l.slug}::${l.variantId}::${l.mic ?? ""}`} className="flex items-center gap-3 py-3">
                   <span className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-bone">
                     <InstrumentArt art={l.product.art} accent={l.variant.hex} className="size-11" />
                   </span>
@@ -128,6 +128,7 @@ export function CheckoutView() {
                     <span className="text-xs text-warmgray">
                       {l.variant.name} · {l.qty} {l.qty === 1 ? "unidad" : "unidades"}
                     </span>
+                    {l.preamp && <span className="block text-xs text-brass-deep">Con pre-amplificación: {l.preamp.name}</span>}
                   </span>
                   <span className="text-sm font-semibold tabular-nums">{formatCOP(l.total)}</span>
                 </li>

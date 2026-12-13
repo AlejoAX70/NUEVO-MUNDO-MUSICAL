@@ -51,6 +51,18 @@ export interface PreampMic {
 
 export const PREAMP_SERVICE_ID = "preamplificacion";
 
+/**
+ * A qué instrumentos se les ofrece al comprarlos: cuerdas acústicas que aún no traen
+ * micrófono (ni las electroacústicas ni los combos).
+ */
+export function canPreamp(p: { family: string; type: string; isKit?: boolean }) {
+  return p.family === "cuerdas" && !p.isKit && !/electroac/i.test(p.type);
+}
+
+export function getPreampMic(id?: string) {
+  return id ? preampMics.find((m) => m.id === id) : undefined;
+}
+
 export const preampMics: PreampMic[] = [
   { id: "piezo", name: "Piezo pasivo", text: "Bajo el puente, sin pilas.", price: 200_000 },
   { id: "preamp-eq", name: "Preamp con ecualizador", text: "Con afinador y control de tono.", price: 280_000 },

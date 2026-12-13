@@ -118,7 +118,7 @@ export function CartDrawer() {
                   <AnimatePresence initial={false}>
                     {lines.map((l) => (
                       <motion.li
-                        key={`${l.slug}::${l.variantId}`}
+                        key={`${l.slug}::${l.variantId}::${l.mic ?? ""}`}
                         layout
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -134,20 +134,21 @@ export function CartDrawer() {
                             {l.product.name}
                           </Link>
                           <p className="mt-0.5 text-xs text-warmgray">{l.variant.name}</p>
+                          {l.preamp && <p className="mt-0.5 text-xs text-brass-deep">Con pre-amplificación: {l.preamp.name} (+{formatCOP(l.preamp.price)})</p>}
                           <div className="mt-2.5 flex items-center justify-between">
                             <div className="inline-flex items-center rounded-full border border-ink/15">
-                              <button type="button" aria-label="Quitar una unidad" onClick={() => setQty(l.slug, l.variantId, l.qty - 1)} disabled={l.qty <= 1} className="flex size-9 cursor-pointer items-center justify-center disabled:opacity-30">
+                              <button type="button" aria-label="Quitar una unidad" onClick={() => setQty(l.slug, l.variantId, l.qty - 1, l.mic)} disabled={l.qty <= 1} className="flex size-9 cursor-pointer items-center justify-center disabled:opacity-30">
                                 <Minus className="size-3.5" />
                               </button>
                               <span className="w-6 text-center text-sm font-medium tabular-nums">{l.qty}</span>
-                              <button type="button" aria-label="Agregar una unidad" onClick={() => setQty(l.slug, l.variantId, l.qty + 1)} disabled={l.qty >= Math.min(10, l.variant.stock)} className="flex size-9 cursor-pointer items-center justify-center disabled:opacity-30">
+                              <button type="button" aria-label="Agregar una unidad" onClick={() => setQty(l.slug, l.variantId, l.qty + 1, l.mic)} disabled={l.qty >= Math.min(10, l.variant.stock)} className="flex size-9 cursor-pointer items-center justify-center disabled:opacity-30">
                                 <Plus className="size-3.5" />
                               </button>
                             </div>
                             <span className="text-sm font-semibold tabular-nums">{formatCOP(l.total)}</span>
                           </div>
                         </div>
-                        <button type="button" onClick={() => remove(l.slug, l.variantId)} aria-label={`Quitar ${l.product.name}`} className="flex size-9 shrink-0 cursor-pointer items-center justify-center self-start rounded-full text-warmgray hover:bg-cream hover:text-ink">
+                        <button type="button" onClick={() => remove(l.slug, l.variantId, l.mic)} aria-label={`Quitar ${l.product.name}`} className="flex size-9 shrink-0 cursor-pointer items-center justify-center self-start rounded-full text-warmgray hover:bg-cream hover:text-ink">
                           <Trash2 className="size-4" />
                         </button>
                       </motion.li>

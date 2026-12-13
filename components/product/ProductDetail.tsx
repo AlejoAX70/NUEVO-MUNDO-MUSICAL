@@ -6,6 +6,7 @@ import { Check, ChevronRight, MapPin, MessageCircle, Minus, Plus, ShieldCheck, T
 import { useRef, useState } from "react";
 import { InstrumentArt, SoundRings } from "@/components/art/InstrumentArt";
 import { useCart } from "@/components/cart/CartProvider";
+import { MicPhoto } from "@/components/sections/PreampBanner";
 import { PlayerDock } from "@/components/stage/PlayerDock";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
@@ -16,6 +17,7 @@ import { discountPercent, formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
 import { site, whatsappLink } from "@/lib/site";
 import { useSound } from "@/lib/sound";
+import { canPreamp, getPreampMic, preampMics } from "@/lib/workshop";
 
 export function ProductDetail({ product }: { product: Product }) {
   const { add, open } = useCart();
@@ -43,7 +45,13 @@ export function ProductDetail({ product }: { product: Product }) {
   const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-12, 12]), { stiffness: 120, damping: 16 });
   const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [9, -9]), { stiffness: 120, damping: 16 });
 
-  const addMain = () => add(product.slug, variant.id, qty);
+  // Pre-amplificación: micrófono opcional que el taller instala antes de entregar
+  const preampOffered = canPreamp(product);
+  const [micId, setMicId] = useState<string | undefined>(undefined);
+  const mic = preampOffered ? getPreampMic(micId) : undefined;
+  const preampFrom = Math.min(...preampMics.map((m) => m.price));
+
+  const addMain = () => add(product.slug, variant.id, qty, mic?.id);
 
   return (
     <>
@@ -165,6 +173,54 @@ export function ProductDetail({ product }: { product: Product }) {
                       );
                     })}
                   </div>
+                </fieldset>
+              )}
+
+              {/* Pre-amplificación (opcional) */}
+              {preampOffered && !soldOut && (
+                <fieldset className="mt-8 rounded-3xl border border-ink/10 p-4 sm:p-5">
+                  <legend className="px-1 text-sm font-semibold">
+                    Pre-amplificación <span className="font-normal text-warmgray">(opcional)</span>
+                  </legend>
+                  <p className="text-sm leading-relaxed text-ink-soft">
+                    Convierte tu instrumento acústico en electroacústico y hazte escuchar desde{" "}
+                    <strong className="font-semibold text-ink">{formatCOP(preampFrom)}</strong>. El precio va según el micrófono disponible.
+                  </p>
+                  <div className="mt-4 grid grid-cols-3 gap-2 sm:gap-3">
+                    {preampMics.map((m) => {
+                      const on = mic?.id === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setMicId(on ? undefined : m.id)}
+                          className={`flex min-w-0 cursor-pointer flex-col rounded-2xl border p-2 text-left transition-colors ${on ? "border-ink bg-cream" : "border-ink/15 hover:border-ink/40"}`}
+                        >
+                          <span className="relative block aspect-[4/3] overflow-hidden rounded-xl bg-cream">
+                            <MicPhoto mic={m} sizes="(min-width: 1024px) 170px, 30vw" />
+                            {on && (
+                              <span className="absolute right-1.5 top-1.5 flex size-5 items-center justify-center rounded-full bg-ink text-bone">
+                                <Check className="size-3" aria-hidden />
+                              </span>
+                            )}
+                          </span>
+                          <span className="mt-2 block text-xs font-semibold leading-tight sm:text-sm">{m.name}</span>
+                          <span className="mt-auto block pt-1 text-xs tabular-nums text-brass-deep">+ {formatCOP(m.price)}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-3 min-h-5 text-xs text-ink-soft" aria-live="polite">
+                    {mic ? (
+                      <>
+                        Instrumento con {mic.name.toLowerCase()} instalado en el taller:{" "}
+                        <strong className="font-semibold text-ink">{formatCOP(product.price + mic.price)}</strong>
+                      </>
+                    ) : (
+                      "Elige un micrófono si lo quieres ya instalado. Tócalo de nuevo para quitarlo."
+                    )}
+                  </p>
                 </fieldset>
               )}
 
@@ -307,7 +363,7 @@ export function ProductDetail({ product }: { product: Product }) {
               <div className="flex flex-col justify-between rounded-3xl bg-night p-6 text-bone">
                 <div>
                   <p className="text-sm text-bone/60">Instrumento + {picked.length} {picked.length === 1 ? "accesorio" : "accesorios"}</p>
-                  <p className="mt-1 font-serif text-3xl font-semibold tabular-nums">{formatCOP(product.price + pickedTotal)}</p>
+                  <p className="mt-1 font-serif text-3xl font-semibold tabular-nums">{formatCOP(product.price + (mic?.price ?? 0) + pickedTotal)}</p>
                 </div>
                 <Button
                   variant="brass"

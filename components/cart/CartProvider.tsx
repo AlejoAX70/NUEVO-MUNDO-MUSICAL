@@ -3,16 +3,21 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { getProduct, type Product, type Variant } from "@/lib/catalog";
 import { useSound } from "@/lib/sound";
+import { getPreampMic, type PreampMic } from "@/lib/workshop";
 
 export interface CartLine {
   slug: string;
   variantId: string;
   qty: number;
+  /** Pre-amplificación: micrófono que el taller instala en el instrumento (`preampMics`) */
+  mic?: string;
 }
 
 export interface ResolvedLine extends CartLine {
   product: Product;
   variant: Variant;
+  /** Micrófono elegido; su precio ya está sumado en `total` */
+  preamp?: PreampMic;
   total: number;
 }
 
@@ -46,9 +51,9 @@ interface CartContext {
   subtotal: number;
   open: boolean;
   setOpen: (v: boolean) => void;
-  add: (slug: string, variantId: string, qty?: number) => void;
-  setQty: (slug: string, variantId: string, qty: number) => void;
-  remove: (slug: string, variantId: string) => void;
+  add: (slug: string, variantId: string, qty?: number, mic?: string) => void;
+  setQty: (slug: string, variantId: string, qty: number, mic?: string) => void;
+  remove: (slug: string, variantId: string, mic?: string) => void;
   clear: () => void;
 }
 
@@ -56,6 +61,9 @@ const Ctx = createContext<CartContext | null>(null);
 const KEY = "nmm_cart";
 const WORKSHOP_KEY = "nmm_taller";
 const MAX = 10;
+/** El mismo instrumento con y sin micrófono (o con otro micrófono) son líneas distintas. */
+const same = (l: CartLine, slug: string, variantId: string, mic?: string) =>
+  l.slug === slug && l.variantId === variantId && (l.mic ?? "") === (mic ?? "");
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [raw, setRaw] = useState<CartLine[]>([]);
@@ -95,10 +103,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const add = useCallback(
-    (slug: string, variantId: string, qty = 1) => {
+    (slug: string, variantId: string, qty = 1, mic?: string) => {
       setRaw((prev) => {
-        const i = prev.findIndex((l) => l.slug === slug && l.variantId === variantId);
-        if (i === -1) return [...prev, { slug, variantId, qty: Math.min(qty, MAX) }];
+        const i = prev.findIndex((l) => same(l, slug, variantId, mic));
+        if (i === -1) return [...prev, { slug, variantId, qty: Math.min(qty, MAX), ...(mic ? { mic } : {}) }];
         return prev.map((l, j) => (j === i ? { ...l, qty: Math.min(l.qty + qty, MAX) } : l));
       });
       setOpen(true);
@@ -107,14 +115,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [chord]
   );
 
-  const setQty = useCallback((slug: string, variantId: string, qty: number) => {
-    setRaw((prev) =>
-      prev.map((l) => (l.slug === slug && l.variantId === variantId ? { ...l, qty: Math.max(1, Math.min(qty, MAX)) } : l))
-    );
+  const setQty = useCallback((slug: string, variantId: string, qty: number, mic?: string) => {
+    setRaw((prev) => prev.map((l) => (same(l, slug, variantId, mic) ? { ...l, qty: Math.max(1, Math.min(qty, MAX)) } : l)));
   }, []);
 
-  const remove = useCallback((slug: string, variantId: string) => {
-    setRaw((prev) => prev.filter((l) => !(l.slug === slug && l.variantId === variantId)));
+  const remove = useCallback((slug: string, variantId: string, mic?: string) => {
+    setRaw((prev) => prev.filter((l) => !same(l, slug, variantId, mic)));
   }, []);
 
   const clear = useCallback(() => {
@@ -126,7 +132,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const lines = raw.flatMap<ResolvedLine>((l) => {
       const product = getProduct(l.slug);
       const variant = product?.variants.find((v) => v.id === l.variantId);
-      return product && variant ? [{ ...l, product, variant, total: product.price * l.qty }] : [];
+      const preamp = getPreampMic(l.mic);
+      return product && variant ? [{ ...l, product, variant, preamp, total: (product.price + (preamp?.price ?? 0)) * l.qty }] : [];
     });
     const subtotal = lines.reduce((n, l) => n + l.total, 0);
     const workshopTotal = workshop?.lines.reduce((n, l) => n + l.amount, 0) ?? 0;

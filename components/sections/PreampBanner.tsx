@@ -2,7 +2,25 @@ import Image from "next/image";
 import { Mic } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { formatCOP } from "@/lib/format";
-import { PREAMP_SERVICE_ID, preampMics } from "@/lib/workshop";
+import { PREAMP_SERVICE_ID, preampMics, type PreampMic } from "@/lib/workshop";
+
+/**
+ * Recuadro de la foto de un micrófono: llena a su contenedor (que fija el tamaño). Sin foto
+ * queda el espacio reservado con un ícono, así nada se mueve cuando se ponga.
+ */
+export function MicPhoto({ mic, dark, sizes = "180px" }: { mic: PreampMic; dark?: boolean; sizes?: string }) {
+  return mic.photo ? (
+    <Image src={mic.photo} alt={mic.name} fill sizes={sizes} className="object-cover" />
+  ) : (
+    <span
+      className={`flex h-full flex-col items-center justify-center gap-1 border border-dashed ${dark ? "border-bone/25 text-bone/45" : "border-ink/20 text-warmgray"}`}
+      style={{ borderRadius: "inherit" }}
+    >
+      <Mic className="size-5" aria-hidden />
+      <span className="text-[11px]">Foto</span>
+    </span>
+  );
+}
 
 /**
  * Franja de pre-amplificación en el catálogo de instrumentos de cuerda: la frase del cliente,
@@ -32,14 +50,7 @@ export function PreampBanner() {
         {preampMics.map((m) => (
           <li key={m.id} className="flex min-w-0 flex-col">
             <div className="relative aspect-square overflow-hidden rounded-2xl bg-bone/10">
-              {m.photo ? (
-                <Image src={m.photo} alt={m.name} fill sizes="(min-width: 1024px) 180px, 30vw" className="object-cover" />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center gap-1.5 border border-dashed border-bone/25 text-bone/45" style={{ borderRadius: "inherit" }}>
-                  <Mic className="size-6" aria-hidden />
-                  <span className="text-[11px]">Foto</span>
-                </div>
-              )}
+              <MicPhoto mic={m} dark sizes="(min-width: 1024px) 180px, 30vw" />
             </div>
             <p className="mt-3 text-sm font-semibold leading-tight">{m.name}</p>
             <p className="mt-1 hidden text-xs leading-snug text-bone/60 sm:block">{m.text}</p>
