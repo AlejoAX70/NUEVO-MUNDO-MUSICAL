@@ -9,6 +9,7 @@ import { storefrontConnected, storefrontForward } from "@/lib/storefront/server"
 const ALLOWED: { method: "GET" | "POST"; pattern: RegExp }[] = [
   { method: "GET", pattern: /^payments\/status$/ },
   { method: "POST", pattern: /^contact$/ },
+  { method: "POST", pattern: /^banners\/[0-9a-f-]{36}\/event$/ },
   { method: "GET", pattern: /^services(\/[0-9a-f-]{36})?$/ },
   { method: "GET", pattern: /^availability$/ },
   { method: "POST", pattern: /^bookings$/ },

@@ -3,7 +3,7 @@ import { families as localFamilies, products as localProducts, type Family, type
 import { site } from "@/lib/site";
 import { preampMics as localMics, type PreampMic } from "@/lib/workshop";
 import { storefrontConnected, storefrontFetch } from "./server";
-import type { ApiCatalogPage, ApiCategory, ApiProduct, ApiService, ApiStoreInfo } from "./types";
+import type { ApiBannerLink, ApiBanners, ApiCatalogPage, ApiCategory, ApiProduct, ApiService, ApiStoreInfo } from "./types";
 
 export interface CatalogData {
   /** `true` = datos del panel; `false` = catálogo de ejemplo del repo */
@@ -17,7 +17,16 @@ export interface CatalogData {
   shipping: { productId?: string; variantId?: string; price: number };
   /** Diagnóstico por videollamada con reserva en línea (el servicio virtual del panel), si existe */
   meet: { serviceId: string; price: number; durationMinutes: number; maxAdvanceDays: number } | null;
+  /** Banners del panel que se ven hoy: avisos de la franja superior y ventana emergente */
+  banners: StoreBanners;
 }
+
+export interface StoreBanners {
+  bar: { id: string; message: string; href: string; target: string }[];
+  modal: { id: string; imageUrl: string; alt: string; href: string; target: string } | null;
+}
+
+const NO_BANNERS: StoreBanners = { bar: [], modal: null };
 
 /**
  * Categorías del panel que NO son familias de la tienda: son cargos que se suman en el checkout.
@@ -152,12 +161,14 @@ async function fetchAllProducts(): Promise<ApiProduct[]> {
  * Si la API falla se lanza el error: Next sigue sirviendo la última versión buena.
  */
 export const loadCatalog = cache(async (): Promise<CatalogData> => {
-  if (!storefrontConnected) return { connected: false, families: localFamilies, products: localProducts, paymentsEnabled: false, mics: localMics, shipping: { price: site.shipping.flat }, meet: null };
-  const [cats, apiProducts, info, services] = await Promise.all([
+  if (!storefrontConnected) return { connected: false, families: localFamilies, products: localProducts, paymentsEnabled: false, mics: localMics, shipping: { price: site.shipping.flat }, meet: null, banners: NO_BANNERS };
+  const [cats, apiProducts, info, services, apiBanners] = await Promise.all([
     storefrontFetch<{ categories: ApiCategory[] }>("/categories"),
     fetchAllProducts(),
     storefrontFetch<ApiStoreInfo>("/store-info"),
     storefrontFetch<{ services: ApiService[] }>("/services"),
+    // Los banners son opcionales: si esa lectura falla, la tienda sale sin ellos
+    storefrontFetch<ApiBanners>("/banners").catch(() => ({}) as ApiBanners),
   ]);
   // El diagnóstico por Meet es el servicio virtual con reserva en línea (si hay varios, el que diga «Meet» o «diagnóstico»)
   const remote = services.services.filter((s) => s.locationType === "REMOTE");
@@ -183,5 +194,30 @@ export const loadCatalog = cache(async (): Promise<CatalogData> => {
   const ship = inCategory(SHIPPING_CATEGORY).find((p) => p.variants[0]);
   const shipping = ship ? { productId: ship.id, variantId: ship.variants[0].id, price: ship.price.amount } : { price: site.shipping.flat };
 
-  return { connected: true, families, products, paymentsEnabled: info.paymentsEnabled, mics, shipping, meet };
+  // Destino de cada banner: el producto, la familia o el tipo que el panel enlazó
+  const link = (b: ApiBannerLink): { href: string; target: string } => {
+    if (b.linkType === "PRODUCT" && b.productId) {
+      const product = products.find((p) => p.id === b.productId);
+      if (product) return { href: `/producto/${product.slug}`, target: product.name };
+      const service = services.services.find((s) => s.id === b.productId);
+      if (service) return { href: "/taller", target: service.name };
+    }
+    if (b.linkType === "CATEGORY" && b.categoryId) {
+      for (const c of cats.categories) {
+        const family = families.find((f) => f.label === c.name);
+        if (!family) continue;
+        if (c.id === b.categoryId) return { href: `/catalogo?familia=${family.id}`, target: family.label };
+        const sub = c.subcategories.find((s) => s.id === b.categoryId);
+        const subfamily = sub && family.subfamilies?.find((s) => s.label === sub.name);
+        if (subfamily) return { href: `/catalogo?familia=${family.id}&tipo=${subfamily.id}`, target: subfamily.label };
+      }
+    }
+    return { href: "/catalogo", target: "el catálogo" };
+  };
+  const banners: StoreBanners = {
+    bar: (apiBanners.persistent ?? []).filter((b) => b.message?.trim()).map((b) => ({ id: b.id, message: b.message!.trim(), ...link(b) })),
+    modal: apiBanners.modal?.imageUrl ? { id: apiBanners.modal.id, imageUrl: apiBanners.modal.imageUrl, alt: apiBanners.modal.altText?.trim() || "Promoción", ...link(apiBanners.modal) } : null,
+  };
+
+  return { connected: true, families, products, paymentsEnabled: info.paymentsEnabled, mics, shipping, meet, banners };
 });

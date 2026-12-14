@@ -3,6 +3,7 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { Family, Product } from "@/lib/catalog";
 import type { PreampMic } from "@/lib/workshop";
+import type { StoreBanners } from "@/lib/storefront/catalog";
 
 interface CatalogCtx {
   connected: boolean;
@@ -18,6 +19,8 @@ interface CatalogCtx {
   shippingFlat: number;
   /** Diagnóstico por Meet con reserva en línea; `null` = no se agenda en línea */
   meet: CatalogProps["meet"];
+  /** Banners del panel que se ven hoy */
+  banners: StoreBanners;
 }
 
 const Ctx = createContext<CatalogCtx | null>(null);
@@ -31,9 +34,10 @@ export interface CatalogProps {
   mics: PreampMic[];
   shipping: { price: number };
   meet: { serviceId: string; price: number; durationMinutes: number; maxAdvanceDays: number } | null;
+  banners: StoreBanners;
 }
 
-export function CatalogProvider({ children, families, products, connected, paymentsEnabled, mics, shipping, meet }: CatalogProps & { children: ReactNode }) {
+export function CatalogProvider({ children, families, products, connected, paymentsEnabled, mics, shipping, meet, banners }: CatalogProps & { children: ReactNode }) {
   const value = useMemo<CatalogCtx>(() => {
     const bySlug = new Map(products.map((p) => [p.slug, p]));
     const byId = new Map(families.map((f) => [f.id, f]));
@@ -48,8 +52,9 @@ export function CatalogProvider({ children, families, products, connected, payme
       getMic: (id) => (id ? mics.find((m) => m.id === id) : undefined),
       shippingFlat: shipping.price,
       meet,
+      banners,
     };
-  }, [families, products, connected, paymentsEnabled, mics, shipping.price, meet]);
+  }, [families, products, connected, paymentsEnabled, mics, shipping.price, meet, banners]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

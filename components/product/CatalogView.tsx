@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { Container } from "@/components/ui/Container";
 import { totalStock } from "@/lib/catalog";
+import { buildIndex, search } from "@/lib/search";
 import { useCatalog } from "@/components/CatalogProvider";
 import { formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
@@ -27,11 +29,20 @@ const PRICE_STEPS = [300_000, 1_000_000, 2_000_000];
 export function CatalogView({
   initialFamily,
   initialSub,
+  initialQuery,
 }: {
   initialFamily?: string;
   initialSub?: string;
+  /** Texto del buscador (`/catalogo?q=`): deja solo los productos que coinciden */
+  initialQuery?: string;
 }) {
-  const { families, products, getFamily } = useCatalog();
+  const { families, products, getFamily, mics } = useCatalog();
+  // Productos que coinciden con la búsqueda, con su puntaje (mejor coincidencia primero)
+  const matches = useMemo(() => {
+    if (!initialQuery) return null;
+    const found = search(buildIndex({ products, families, mics }), initialQuery).products;
+    return new Map(found.map((h, i) => [h.id, i]));
+  }, [initialQuery, products, families, mics]);
   const [family, setFamilyState] = useState<string | undefined>(initialFamily);
   // Tipo dentro de la familia (tiples, requintos…): se reinicia al cambiar de familia.
   const [sub, setSub] = useState<string | undefined>(initialSub);
@@ -40,7 +51,8 @@ export function CatalogView({
     setSub(undefined);
   };
   const [maxPrice, setMaxPrice] = useState<number | null>(null);
-  const [onlyAvailable, setOnlyAvailable] = useState(true);
+  // Al buscar se muestra también lo agotado: quien busca un modelo quiere saber si existe
+  const [onlyAvailable, setOnlyAvailable] = useState(!initialQuery);
   const [sort, setSort] = useState<Sort>("destacados");
   const [panel, setPanel] = useState(false);
 
@@ -48,12 +60,13 @@ export function CatalogView({
     () =>
       products.filter(
         (p) =>
+          (!matches || matches.has(p.slug)) &&
           (!family || p.family === family) &&
           (!sub || p.sub === sub) &&
           (!onlyAvailable || totalStock(p) > 0) &&
           (maxPrice === null || p.price <= maxPrice)
       ),
-    [products, family, sub, onlyAvailable, maxPrice]
+    [products, matches, family, sub, onlyAvailable, maxPrice]
   );
 
   const list = useMemo(() => {
@@ -69,9 +82,9 @@ export function CatalogView({
       case "descuento":
         return [...out].sort((a, b) => off(b) - off(a));
       default:
-        return out;
+        return matches ? [...out].sort((a, b) => (matches.get(a.slug) ?? 0) - (matches.get(b.slug) ?? 0)) : out;
     }
-  }, [base, sort]);
+  }, [base, sort, matches]);
 
   const fam = family ? getFamily(family) : undefined;
   const subs = fam?.subfamilies ?? [];
@@ -182,6 +195,14 @@ export function CatalogView({
               <p className="text-sm text-ink-soft" aria-live="polite">
                 <strong className="font-semibold text-ink">{list.length}</strong> {list.length === 1 ? "producto" : "productos"}
                 {subLabel ? ` en ${subLabel.toLowerCase()}` : fam ? ` en ${fam.label.toLowerCase()}` : ""}
+                {initialQuery && (
+                  <>
+                    {" "}para «{initialQuery}».{" "}
+                    <Link href="/catalogo" className="font-semibold text-brass-deep underline underline-offset-4">
+                      Quitar la búsqueda
+                    </Link>
+                  </>
+                )}
               </p>
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setPanel(true)} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-ink/20 px-4 text-sm font-medium lg:hidden">
@@ -202,8 +223,8 @@ export function CatalogView({
 
             {list.length === 0 ? (
               <div className="py-24 text-center">
-                <p className="font-serif text-2xl font-semibold">No hay nada con esos filtros.</p>
-                <p className="mt-2 text-ink-soft">Prueba a quitar alguno o a incluir lo agotado.</p>
+                <p className="font-serif text-2xl font-semibold">{initialQuery ? `No encontramos «${initialQuery}».` : "No hay nada con esos filtros."}</p>
+                <p className="mt-2 text-ink-soft">{initialQuery ? "Revisa la ortografía o busca por tipo de instrumento." : "Prueba a quitar alguno o a incluir lo agotado."}</p>
                 <button type="button" onClick={() => { clear(); setOnlyAvailable(false); }} className="mt-6 cursor-pointer text-sm font-semibold text-brass-deep underline underline-offset-4">
                   Ver todo
                 </button>

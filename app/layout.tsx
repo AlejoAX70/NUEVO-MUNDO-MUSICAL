@@ -4,6 +4,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppFab } from "@/components/layout/WhatsAppFab";
+import { PromoModal } from "@/components/banners/PromoModal";
 import { Providers } from "@/components/Providers";
 import { site } from "@/lib/site";
 import { loadCatalog } from "@/lib/storefront/catalog";
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Footer />
           <CartDrawer />
           <WhatsAppFab />
+          <PromoModal />
         </Providers>
       </body>
     </html>

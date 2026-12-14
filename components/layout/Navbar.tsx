@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring, useTransform } from "framer-motion";
-import { Menu, ShoppingBag, Volume2, VolumeX, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent, type PointerEvent } from "react";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
+import { SearchDialog } from "@/components/search/SearchDialog";
+import { PromoBar } from "@/components/banners/PromoBar";
 import { useCart } from "@/components/cart/CartProvider";
 import { VibratingString } from "@/components/ui/VibratingString";
 import { useCatalog } from "@/components/CatalogProvider";
@@ -53,11 +55,25 @@ function NavLink({
 }
 
 export function Navbar() {
-  const { families } = useCatalog();
+  const { families, banners } = useCatalog();
   const { count, setOpen } = useCart();
   const { enabled, toggle, pluck } = useSound();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
+  const [searching, setSearching] = useState(false);
+  // «/» o Ctrl/⌘ + K abren el buscador (salvo que ya se esté escribiendo en un campo)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement | null)?.closest?.("input, textarea, select, [contenteditable]");
+      if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing)) {
+        e.preventDefault();
+        setMenu(false);
+        setSearching(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 });
   const noteLeft = useTransform(progress, (v) => `${v * 100}%`);
@@ -95,12 +111,15 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50">
-      {/* Promesas, sin cinta en movimiento */}
+      {/* Promesas, sin cinta en movimiento. Si el panel tiene una barra de aviso encendida, va en su lugar */}
       <div className="bg-night text-bone/85">
+        <PromoBar />
+        <div className={`mx-auto ${banners.bar.length ? "!hidden" : ""}`}>
         <div className="mx-auto flex max-w-7xl items-center justify-center gap-x-6 px-5 py-2 text-[0.7rem] tracking-wide sm:justify-between sm:px-8 lg:px-12">
           <span>Envío gratis desde {formatCOP(site.shipping.freeFrom)}</span>
           <span className="hidden sm:inline">Cada instrumento sale revisado de nuestro taller</span>
           <span className="hidden md:inline">Recoge en la sede sin costo</span>
+        </div>
         </div>
       </div>
 
@@ -170,7 +189,19 @@ export function Navbar() {
             )}
           </nav>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-0.5 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setMenu(false);
+                setSearching(true);
+              }}
+              aria-label="Buscar en la tienda"
+              title="Buscar"
+              className="flex size-11 cursor-pointer items-center justify-center rounded-full text-ink transition-colors duration-300 hover:bg-cream"
+            >
+              <Search className="size-[18px]" />
+            </button>
             <button
               type="button"
               onClick={toggle}
@@ -221,6 +252,8 @@ export function Navbar() {
           <motion.span style={{ left: noteLeft }} className="absolute -top-[5px] -ml-1.5 block size-3 rounded-full bg-brass shadow-glow" />
         </div>
       </div>
+
+      <SearchDialog open={searching} onClose={() => setSearching(false)} />
 
       <AnimatePresence>
         {menu && (

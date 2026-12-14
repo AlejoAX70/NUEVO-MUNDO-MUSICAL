@@ -104,6 +104,10 @@ API_URL=http://localhost:3001/api/v1 ADMIN_EMAIL=... ADMIN_PASSWORD=... \
 
 **Sin conectar todavía** (el backend no lo tiene): la orden de taller con envíos cotizados y su seguimiento (`/taller/orden/[code]` sigue de ejemplo), el cobro del diagnóstico por Meet, los precios de los demás servicios del taller, datos de factura como campos propios (hoy viajan en la dirección del cliente), Addi, y descripción/ficha técnica por producto.
 
+**Buscador.** La lupa del menú (también «/» o Ctrl/⌘ + K) abre `components/search/SearchDialog.tsx`: busca al teclear en instrumentos (nombre, referencia, marca, tipo, ficha técnica, descripción), familias y tipos, servicios del taller y páginas. El motor está en `lib/search.ts` y corre en el navegador sobre el catálogo ya cargado: ignora tildes y mayúsculas, acepta plurales, palabras a medias, un error de tecleo y algunos sinónimos. `/catalogo?q=` muestra todos los productos que coinciden.
+
+**Banners del panel.** `loadCatalog()` lee `/storefront/banners`. La «barra de aviso» ocupa la franja negra de arriba (`components/banners/PromoBar.tsx`; si hay varias se turnan) y la «ventana emergente» sale una vez por banner y navegador (`PromoModal.tsx`). Ambas llevan al producto, familia o tipo enlazado y suman vistas y clics en el panel.
+
 **Fotos del producto.** El panel guarda hasta tres fotos por producto y la ficha las muestra como carrusel (`components/product/ProductGallery.tsx`): pasan solas cada 4 s, con puntos, flechas y deslizamiento en el celular. El backend entrega siempre las tres direcciones aunque la foto no exista, así que la ficha prueba cada una y solo muestra las que cargan; sin ninguna queda la ilustración. Al cambiar una foto en el panel cambia el `?v=` de la dirección y la tienda se refresca sola.
 
 ## Despliegue (AWS Amplify)

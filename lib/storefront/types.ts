@@ -48,6 +48,18 @@ export interface ApiService {
   booking: { minLeadMinutes: number; maxAdvanceDays: number; autoConfirm: boolean };
 }
 
+/** GET /storefront/banners: lo que el panel tiene encendido y dentro de sus fechas */
+export interface ApiBannerLink {
+  id: string;
+  linkType: "PRODUCT" | "CATEGORY";
+  productId?: string | null;
+  categoryId?: string | null;
+}
+export interface ApiBanners {
+  modal?: (ApiBannerLink & { imageUrl: string | null; altText: string | null }) | null;
+  persistent?: (ApiBannerLink & { message: string | null })[];
+}
+
 export interface ApiSlot {
   startsAt: string;
   time: string;
