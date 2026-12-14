@@ -4,9 +4,10 @@ import { Container } from "./Container";
 import { Reveal } from "./Reveal";
 import { VibratingString } from "./VibratingString";
 
-export function PageHeader({ eyebrow, title, intro, children }: { eyebrow: string; title: ReactNode; intro?: string; children?: ReactNode }) {
+/** `cms`: sección del panel de donde salen los textos (la marca para el editor visual). */
+export function PageHeader({ eyebrow, title, intro, children, cms }: { eyebrow: string; title: ReactNode; intro?: string; children?: ReactNode; cms?: string }) {
   return (
-    <section className="on-dark relative overflow-hidden bg-night py-16 text-bone lg:py-24">
+    <section data-cms={cms} className="on-dark relative overflow-hidden bg-night py-16 text-bone lg:py-24">
       <SoundRings className="pointer-events-none absolute -right-32 top-1/2 size-[560px] -translate-y-1/2 text-brass/20" />
       <Container className="relative">
         <Reveal className="max-w-3xl">

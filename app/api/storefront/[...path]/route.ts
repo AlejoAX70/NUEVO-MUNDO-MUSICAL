@@ -31,6 +31,8 @@ async function handle(request: NextRequest, method: "GET" | "POST", segments: st
     ...(method === "POST" ? { body: await request.text() } : {}),
   }).catch(() => null);
   if (!res) return NextResponse.json({ code: "UPSTREAM_DOWN", message: "No pudimos conectar con la tienda. Intenta de nuevo." }, { status: 502 });
+  // 204 (p. ej. el conteo de un banner) no admite cuerpo: con cuerpo, la respuesta falla con 500
+  if (res.status === 204 || res.status === 304) return new NextResponse(null, { status: res.status, headers: { "cache-control": "no-store" } });
   return new NextResponse(await res.text(), { status: res.status, headers: { "content-type": res.headers.get("content-type") ?? "application/json", "cache-control": "no-store" } });
 }
 

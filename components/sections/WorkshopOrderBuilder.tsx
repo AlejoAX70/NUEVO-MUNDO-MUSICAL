@@ -1,12 +1,13 @@
 "use client";
 
 import { MapPin, ShoppingBag, Video } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useCart, type WorkshopLine } from "@/components/cart/CartProvider";
 import { useCatalog } from "@/components/CatalogProvider";
+import { useSiteContent } from "@/components/SiteContentProvider";
+import { workshopServicesWithTexts } from "@/lib/cms/workshop-texts";
 import { formatCOP } from "@/lib/format";
 import { SHIP_INSTRUMENTS } from "@/lib/ship-countries";
-import { site } from "@/lib/site";
 import { DIAGNOSIS_ID, DIAGNOSIS_VIRTUAL_PRICE, workshopServices } from "@/lib/workshop";
 import { ShippingQuote, type ShippingChoice } from "./ShippingQuote";
 import { MEET_BOOKING_EVENT, VIRTUAL_DIAGNOSIS_EVENT } from "./VirtualDiagnosisButton";
@@ -17,6 +18,9 @@ import { MEET_BOOKING_EVENT, VIRTUAL_DIAGNOSIS_EVENT } from "./VirtualDiagnosisB
  */
 export function WorkshopOrderBuilder() {
   const { setWorkshop } = useCart();
+  const { c, contact } = useSiteContent();
+  // Nombres del panel; precios y reglas, del código
+  const services = useMemo(() => workshopServicesWithTexts(c), [c]);
   const [serviceId, setServiceId] = useState(workshopServices[0].id);
   const [instrument, setInstrument] = useState<string>(SHIP_INSTRUMENTS[0].id);
   const [model, setModel] = useState("");
@@ -32,7 +36,7 @@ export function WorkshopOrderBuilder() {
   // `/taller?servicio=<id>#solicitud` (p. ej. desde la franja de pre-amplificación del catálogo)
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("servicio");
-    if (wanted && workshopServices.some((x) => x.id === wanted)) setServiceId(wanted);
+    if (wanted && services.some((x) => x.id === wanted)) setServiceId(wanted);
   }, []);
 
   // El botón «Agendar diagnóstico virtual» de la página deja esa opción elegida
@@ -45,7 +49,7 @@ export function WorkshopOrderBuilder() {
     return () => window.removeEventListener(VIRTUAL_DIAGNOSIS_EVENT, pick);
   }, []);
 
-  const service = workshopServices.find((s) => s.id === serviceId)!;
+  const service = services.find((s) => s.id === serviceId)!;
   const instrumentLabel = SHIP_INSTRUMENTS.find((i) => i.id === instrument)!.label;
   const isDiagnosis = service.id === DIAGNOSIS_ID;
   const virtual = isDiagnosis && diagMode === "virtual";
@@ -99,7 +103,7 @@ export function WorkshopOrderBuilder() {
           <span className={num}>1</span> ¿Qué necesita?
         </legend>
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {workshopServices.map((s) => (
+          {services.map((s) => (
             <label key={s.id} className={`flex cursor-pointer items-start justify-between gap-3 rounded-2xl border p-3.5 transition-colors ${serviceId === s.id ? "border-ink bg-bone" : "border-ink/10 bg-bone/60 hover:border-ink/40"}`}>
               <input type="radio" name="servicio" checked={serviceId === s.id} onChange={() => pickService(s.id)} className="sr-only" />
               <span className="text-sm font-semibold leading-snug">{s.name}</span>
@@ -164,7 +168,7 @@ export function WorkshopOrderBuilder() {
             <>
               <div className="grid gap-2 sm:grid-cols-2">
                 {[
-                  { id: "sede" as const, Icon: MapPin, title: "En la sede", price: "Gratis", text: `Lo traes a ${site.store.address}.` },
+                  { id: "sede" as const, Icon: MapPin, title: "En la sede", price: "Gratis", text: `Lo traes a ${contact.address}.` },
                   { id: "virtual" as const, Icon: Video, title: "Virtual, por Meet", price: formatCOP(DIAGNOSIS_VIRTUAL_PRICE), text: "Nos lo muestras por videollamada." },
                 ].map(({ id, Icon, title, price, text }) => (
                   <label key={id} className={`flex cursor-pointer gap-3 rounded-2xl border p-4 transition-colors ${diagMode === id ? "border-ink bg-bone" : "border-ink/10 bg-bone/60 hover:border-ink/40"}`}>
@@ -206,7 +210,7 @@ export function WorkshopOrderBuilder() {
             <p className="flex gap-3 rounded-2xl border border-ink/10 bg-bone p-4 text-sm leading-relaxed text-ink-soft">
               <MapPin className="mt-0.5 size-5 shrink-0 text-brass-deep" />
               <span>
-                Este servicio es solo presencial: lo traes y lo recoges en {site.store.address}, {site.store.city}.
+                Este servicio es solo presencial: lo traes y lo recoges en {[contact.address, contact.city].filter(Boolean).join(", ")}.
               </span>
             </p>
           ) : (

@@ -5,7 +5,9 @@ import { motion } from "framer-motion";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { RichTitle } from "@/components/ui/RichTitle";
 import { useCatalog } from "@/components/CatalogProvider";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { EASE, viewportOnce } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 
@@ -18,11 +20,12 @@ const BLACK_AFTER = [0, 1, 3, 4];
 export function KeysNav() {
   const { families } = useCatalog();
   const { pluck } = useSound();
+  const { familias } = useSiteContent().c;
   return (
-    <section id="familias" className="relative bg-bone py-20 lg:py-28">
+    <section id="familias" data-cms="familias" className="relative bg-bone py-20 lg:py-28">
       <Container>
         <div>
-          <SectionHeading eyebrow="¿Qué quieres tocar?" title="Elige por instrumento" intro="Seis familias, una tecla para cada una. Si enciendes el sonido con el botón del parlante, arriba, suenan." />
+          <SectionHeading eyebrow={familias.eyebrow} title={<RichTitle text={familias.title} />} intro={familias.intro} />
         </div>
 
         <motion.div

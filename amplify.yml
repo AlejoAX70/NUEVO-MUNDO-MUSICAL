@@ -30,6 +30,8 @@ frontend:
             echo "TENANT_API_KEY=$TENANT_API_KEY" >> .env.production
             # = SITE_REVALIDATE_SECRET del backend: los cambios del panel se ven al instante
             if [ -n "$REVALIDATE_SECRET" ]; then echo "REVALIDATE_SECRET=$REVALIDATE_SECRET" >> .env.production; fi
+            # Opcional: quién puede enmarcar /cms-preview (editor visual del panel). Por defecto, el panel de producción
+            if [ -n "$CMS_PANEL_ORIGINS" ]; then echo "CMS_PANEL_ORIGINS=$CMS_PANEL_ORIGINS" >> .env.production; fi
             echo "Backend: tienda conectada"
           else
             echo "Backend: sin STOREFRONT_API_URL/TENANT_API_KEY, se publica el catálogo de ejemplo"

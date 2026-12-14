@@ -7,7 +7,7 @@ import { Story } from "@/components/sections/Story";
 import { Workshop } from "@/components/sections/Workshop";
 import { StageDock, StageProvider } from "@/components/stage/HeroStage";
 import { products as exampleProducts, totalStock, type Product } from "@/lib/catalog";
-import { loadCatalog } from "@/lib/storefront/catalog";
+import type { SiteTexts } from "@/lib/cms/load";
 
 /**
  * Panel sin productos todavía (tienda recién conectada): la portada necesita un instrumento que
@@ -18,8 +18,12 @@ function emptyStoreFeatured(): Product {
   return { ...example, variants: example.variants.map((v) => ({ ...v, stock: 0 })) };
 }
 
-export default async function HomePage() {
-  const { products } = await loadCatalog();
+/**
+ * La portada. La usan la página pública y la vista previa del editor, para que lo que se edita
+ * sea idéntico a lo publicado. `dock`: la barra inferior con el instrumento (la vista previa no la lleva).
+ */
+export function HomeView({ texts, products, dock = true }: { texts: SiteTexts; products: Product[]; dock?: boolean }) {
+  const { content: c, contact } = texts;
   // Destacado: la guitarra de la portada si sigue en el catálogo; si no, lo primero con existencias
   const featured = products.find((p) => p.slug === "guitarra-electrica-tairona-st1" && totalStock(p) > 0) ?? products.find((p) => totalStock(p) > 0 && p.family !== "accesorios") ?? products[0] ?? emptyStoreFeatured();
   // Una muestra variada: lo primero disponible de cada familia y luego el resto
@@ -31,12 +35,12 @@ export default async function HomePage() {
     <StageProvider product={featured}>
       <Hero />
       <KeysNav />
-      <Promises />
-      <Featured products={showcase} />
+      <Promises c={c} />
+      <Featured products={showcase} c={c} />
       <Workshop />
       <Story />
-      <StoreSection />
-      <StageDock />
+      <StoreSection c={c} contact={contact} />
+      {dock && <StageDock />}
     </StageProvider>
   );
 }

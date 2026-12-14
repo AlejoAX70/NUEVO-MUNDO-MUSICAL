@@ -4,11 +4,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { site } from "@/lib/site";
+import { RichTitle } from "@/components/ui/RichTitle";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 /** Disco de vinilo con el emblema en la etiqueta y texto que gira alrededor. */
 export function Vinyl({ className = "" }: { className?: string }) {
   const reduce = useReducedMotion();
+  const { historia } = useSiteContent().c;
   return (
     <div className={`relative aspect-square ${className}`}>
       <motion.div
@@ -23,7 +25,7 @@ export function Vinyl({ className = "" }: { className?: string }) {
             <path id="vinyl-text" d="M100 100 m-78 0 a78 78 0 1 1 156 0 a78 78 0 1 1 -156 0" />
           </defs>
           <text fontSize="13.5" fontWeight="600" letterSpacing="4.2" fill="var(--color-night)" className="font-sans uppercase">
-            <textPath href="#vinyl-text">Nuevo Mundo Musical · Desde {site.foundedYear} · Instrumentos y taller ·</textPath>
+            <textPath href="#vinyl-text">{historia.texto_del_disco}</textPath>
           </text>
           <circle cx="100" cy="100" r="6" fill="var(--color-night)" />
         </svg>
@@ -34,8 +36,9 @@ export function Vinyl({ className = "" }: { className?: string }) {
 }
 
 export function Story() {
+  const { historia } = useSiteContent().c;
   return (
-    <section className="overflow-hidden bg-bone py-20 lg:py-28">
+    <section data-cms="historia" className="overflow-hidden bg-bone py-20 lg:py-28">
       <Container>
         <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
           <motion.div
@@ -49,13 +52,13 @@ export function Story() {
           </motion.div>
           <div>
             <SectionHeading
-              eyebrow="Nuestra historia"
-              title={`Tocando desde ${site.foundedYear}`}
-              intro="Empezamos con un mostrador, seis guitarras y un banco de trabajo al fondo. El banco creció hasta volverse taller y el mostrador, la tienda a la que vuelven los hijos de nuestros primeros clientes."
+              eyebrow={historia.eyebrow}
+              title={<RichTitle text={historia.title} />}
+              intro={historia.intro}
             />
             <div className="mt-8">
               <Button href="/nosotros" variant="outline">
-                Leer la historia completa
+                {historia.cta_label}
               </Button>
             </div>
           </div>

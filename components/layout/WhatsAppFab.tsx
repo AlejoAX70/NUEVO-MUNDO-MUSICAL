@@ -1,7 +1,10 @@
+"use client";
+
 import { MessageCircle } from "lucide-react";
-import { whatsappLink } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 export function WhatsAppFab() {
+  const { whatsappLink } = useSiteContent();
   return (
     <a
       href={whatsappLink("Hola, quiero asesoría para elegir un instrumento.")}

@@ -11,9 +11,9 @@ import { PromoBar } from "@/components/banners/PromoBar";
 import { useCart } from "@/components/cart/CartProvider";
 import { VibratingString } from "@/components/ui/VibratingString";
 import { useCatalog } from "@/components/CatalogProvider";
-import { formatCOP } from "@/lib/format";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { EASE } from "@/lib/motion";
-import { nav, site } from "@/lib/site";
+import { nav } from "@/lib/site";
 import { useSound } from "@/lib/sound";
 import { Logo } from "./Logo";
 
@@ -56,6 +56,7 @@ function NavLink({
 
 export function Navbar() {
   const { families, banners } = useCatalog();
+  const { c } = useSiteContent();
   const { count, setOpen } = useCart();
   const { enabled, toggle, pluck } = useSound();
   const pathname = usePathname();
@@ -115,10 +116,13 @@ export function Navbar() {
       <div className="bg-night text-bone/85">
         <PromoBar />
         <div className={`mx-auto ${banners.bar.length ? "!hidden" : ""}`}>
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-x-6 px-5 py-2 text-[0.7rem] tracking-wide sm:justify-between sm:px-8 lg:px-12">
-          <span>Envío gratis desde {formatCOP(site.shipping.freeFrom)}</span>
-          <span className="hidden sm:inline">Cada instrumento sale revisado de nuestro taller</span>
-          <span className="hidden md:inline">Recoge en la sede sin costo</span>
+        <div data-cms="franja" className="mx-auto flex max-w-7xl items-center justify-center gap-x-6 px-5 py-2 text-[0.7rem] tracking-wide sm:justify-between sm:px-8 lg:px-12">
+          {/* El primero se ve siempre; el segundo desde tableta y los demás desde escritorio */}
+          {c.franja.paragraphs.filter(Boolean).map((text, i) => (
+            <span key={i} className={i === 0 ? undefined : i === 1 ? "hidden sm:inline" : "hidden md:inline"}>
+              {text}
+            </span>
+          ))}
         </div>
         </div>
       </div>

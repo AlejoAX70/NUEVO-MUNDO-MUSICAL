@@ -2,7 +2,7 @@
 
 import { MessageCircle } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { whatsappLink } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 interface Field {
   name: string;
@@ -18,6 +18,7 @@ interface Field {
  * Mientras la tienda no esté conectada al panel, nada se envía a un servidor.
  */
 export function WhatsAppForm({ intro, fields, cta }: { intro: string; fields: Field[]; cta: string }) {
+  const { whatsappLink } = useSiteContent();
   const [values, setValues] = useState<Record<string, string>>({});
   const set = (name: string, value: string) => setValues((v) => ({ ...v, [name]: value }));
 

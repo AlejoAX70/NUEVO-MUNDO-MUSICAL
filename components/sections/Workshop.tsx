@@ -4,17 +4,19 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { RichTitle } from "@/components/ui/RichTitle";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { EASE, viewportOnce } from "@/lib/motion";
-import { workshopSteps } from "@/lib/workshop";
 
 /** El taller, en cuatro pasos unidos por una cuerda que se tensa al entrar. */
 export function Workshop() {
+  const { pasos } = useSiteContent().c;
   return (
-    <section className="bg-cream py-20 lg:py-28">
+    <section data-cms="pasos" className="bg-cream py-20 lg:py-28">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading eyebrow="Taller de instrumentos" title="Todo el tiempo del mundo para tu instrumento" intro="Calibramos, reparamos y restauramos tu instrumento: calibración, electrónica, pre-amplificación, apantallado, pintura y restauración. Lo trae quien lo compró aquí y quien no." />
-          <Button href="/taller">Conocer el taller</Button>
+          <SectionHeading eyebrow={pasos.eyebrow} title={<RichTitle text={pasos.title} />} intro={pasos.intro} />
+          <Button href="/taller">{pasos.cta_label}</Button>
         </div>
 
         <div className="relative mt-16">
@@ -27,9 +29,9 @@ export function Workshop() {
             className="absolute left-0 right-0 top-6 hidden h-px origin-left bg-brass lg:block"
           />
           <ol className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-            {workshopSteps.map((step, i) => (
+            {pasos.items.map((step, i) => (
               <motion.li
-                key={step.title}
+                key={i}
                 initial={{ opacity: 0, y: 28 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={viewportOnce}

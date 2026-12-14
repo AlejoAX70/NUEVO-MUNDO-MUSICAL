@@ -13,6 +13,10 @@ export function ServiceMedia({ service }: { service: Pick<WorkshopService, "name
         <video controls preload="none" playsInline poster={service.photo} className="absolute inset-0 size-full object-cover">
           <source src={service.video} />
         </video>
+      ) : service.photo && /^https?:\/\//.test(service.photo) ? (
+        // Foto subida desde el panel (otra dirección): va tal cual, sin el optimizador de Next
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={service.photo} alt={`${service.name} en el taller`} loading="lazy" className="absolute inset-0 size-full object-cover" />
       ) : service.photo ? (
         <Image src={service.photo} alt={`${service.name} en el taller`} fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
       ) : (

@@ -26,7 +26,8 @@ Next.js 15 (App Router) · Tailwind CSS v4 (tokens en `app/globals.css`) · Fram
 ## Dónde está cada cosa
 
 - `lib/site.ts`: datos de la tienda, sede, regla de envío, WhatsApp. `lib/catalog.ts`: familias y productos.
-  `lib/workshop.ts` y `lib/story.ts`: taller e historia. Todo marcado «EJEMPLO».
+  `lib/workshop.ts`: servicios y precios del taller. `lib/cms/sections.ts`: textos de las páginas (respaldo de lo
+  que se edita en el panel). Las páginas públicas están en `app/(tienda)/`.
 - `components/art/InstrumentArt.tsx`: ilustraciones de línea que hacen de foto de producto. El color del
   acabado elegido tiñe el instrumento. Se reemplazan por fotos reales.
 - `components/sections/Hero.tsx`: portada tipo afiche. Titular que sube renglón a renglón, disco de latón con
@@ -94,6 +95,7 @@ Con `STOREFRONT_API_URL` y `TENANT_API_KEY` (solo de servidor) la tienda deja de
 | Contacto | `ContactForm.tsx` → `/api/storefront/contact` → bandeja «Mensajes» |
 | Diagnóstico por Meet | `MeetBooking.tsx`: horarios reales (`/availability`) del servicio virtual con reserva en línea, reserva (`/bookings`) y `/taller/cita/[token]` para consultar o cancelar |
 | Caché | `POST /api/revalidate` (cabecera `X-Revalidate-Secret` = `REVALIDATE_SECRET` = `SITE_REVALIDATE_SECRET` del backend); el backend la llama si `companies.storefront_url` apunta a la tienda |
+| Textos de las páginas | `lib/cms/load.ts` lee la página `inicio` del CMS (`/cms/pages/inicio`) y `/cms/config` en el servidor, con la misma caché del catálogo. Ver «Textos editables desde el panel» |
 
 `app/api/storefront/[...path]/route.ts` es el proxy del navegador (lista cerrada de rutas). `scripts/seed-backend.mts` carga el catálogo de ejemplo, los cargos del checkout, el servicio de Meet, el horario y el profesional «Taller» en la empresa del admin que se le pase:
 
@@ -101,6 +103,29 @@ Con `STOREFRONT_API_URL` y `TENANT_API_KEY` (solo de servidor) la tienda deja de
 API_URL=http://localhost:3001/api/v1 ADMIN_EMAIL=... ADMIN_PASSWORD=... \
   node --experimental-strip-types scripts/seed-backend.mts
 ```
+
+### Textos editables desde el panel (CMS)
+
+La empresa cambia los textos de la tienda en **Contenido web** del panel, con el editor visual (el sitio a un lado y el formulario al otro), y los publica cuando quiera. Funciona igual que en la landing del spa.
+
+- **Modelo.** Un sitio del CMS con una sola página, `inicio` («Textos de la tienda»), y 26 secciones: una por bloque de la tienda. Van todas en la misma página porque el editor visual del panel solo muestra la página `inicio`. El nombre de cada sección (`label`) dice dónde aparece («Taller · Servicios», «Pie de página»…) y es lo que la une con la tienda: no se cambia.
+- **Respaldo.** `lib/cms/sections.ts` tiene los mismos textos con la misma forma. Sin backend, sin sitio en el CMS, con el CMS caído durante el build o si falta una sección, la tienda usa esos. Lo que llega del panel se pone encima campo por campo (`overlay`), así un contenido incompleto no rompe la página.
+- **Lectura.** `loadSiteTexts()` (`lib/cms/load.ts`) en el servidor; los componentes de cliente lo reciben con `useSiteContent()` (`components/SiteContentProvider.tsx`). Cada página es una vista (`components/views/*View.tsx`) que usan la ruta pública y la vista previa.
+- **Contacto.** WhatsApp, teléfono, correo y dirección salen de «Datos de contacto» del sitio (`lib/cms/contact.ts`): el teléfono es también el WhatsApp, y la dirección admite un segundo renglón para la ciudad. El enlace del mapa y las redes son `social_links` (`maps`, `instagram`, `facebook`, `youtube`), que maneja soporte. El horario es texto de la sección «Sede y horario».
+- **Vista previa.** `app/cms-preview` (dinámica, exige `?token=` del panel, no se indexa y solo se deja enmarcar por `CMS_PANEL_ORIGINS`) pinta el borrador. `?pagina=taller|nosotros|ayuda|contacto|guitarra` elige la página; `components/cms/CmsEditBridge.tsx` habla con el panel por `postMessage`, marca cada sección (`data-cms="<clave>"` en el HTML) y pone abajo una barra para pasar de una página a otra.
+- **Al publicar** el backend llama a `/api/revalidate` y el cambio se ve en segundos (necesita `REVALIDATE_SECRET` y que `cms_sites.public_url` o `companies.storefront_url` apunten a la tienda).
+- **Qué puede cambiar la empresa** (candado «solo contenido» del backend): textos y fotos. No puede agregar ni quitar elementos de una lista (una pregunta más en Ayuda, un servicio más), ni cambiar enlaces. Eso lo hace soporte entrando como la empresa. En los títulos, `*texto*` sale resaltado y un salto de línea parte el renglón.
+- **No sale del CMS:** precios de los servicios del taller (`lib/workshop.ts`, de ahí se cobra), regla de envío (`site.shipping`), menú principal, títulos de pestaña y descripciones para buscadores, mensajes escritos de WhatsApp, y los textos de catálogo, ficha, carrito y checkout.
+
+Carga inicial (la corre el super admin; no pisa lo que ya exista):
+
+```bash
+API_URL=https://<api>/api/v1 ADMIN_EMAIL=<super admin> ADMIN_PASSWORD=... \
+  COMPANY_ID=<empresa> SITE_URL=https://<dominio de la tienda> \
+  node --experimental-strip-types scripts/seed-cms.mts
+```
+
+Para agregar un bloque editable: añadirlo a `DEFAULT_CONTENT` y `SECTION_META` en `lib/cms/sections.ts`, leerlo en el componente, ponerle `data-cms="<clave>"` y volver a correr la carga.
 
 **Sin conectar todavía** (el backend no lo tiene): la orden de taller con envíos cotizados y su seguimiento (`/taller/orden/[code]` sigue de ejemplo), el cobro del diagnóstico por Meet, los precios de los demás servicios del taller, datos de factura como campos propios (hoy viajan en la dirección del cliente), Addi, y descripción/ficha técnica por producto.
 
@@ -119,6 +144,9 @@ API_URL=http://localhost:3001/api/v1 ADMIN_EMAIL=... ADMIN_PASSWORD=... \
 | `ENVIA_API_TOKEN` | Token de **pruebas** de Envia. Sin ella el sitio se publica igual y la cotización queda apagada | No |
 | `ENVIA_API_URL`, `ENVIA_QUERIES_URL` | Por defecto, las de pruebas (`api-test` / `queries-test`) | No |
 | `NEXT_PUBLIC_SITE_URL` | Dominio propio; si falta se usa el de Amplify | No |
+| `STOREFRONT_API_URL`, `TENANT_API_KEY` | Conexión con el backend. Sin ellas se publica la maqueta | No |
+| `REVALIDATE_SECRET` | Igual a `SITE_REVALIDATE_SECRET` del backend: lo que se publica en el panel se ve en segundos | No |
+| `CMS_PANEL_ORIGINS` | Quién puede enmarcar `/cms-preview` (editor visual). Por defecto, el panel de producción | No |
 
 Candados de la versión de muestra:
 

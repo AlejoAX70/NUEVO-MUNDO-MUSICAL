@@ -1,6 +1,10 @@
 /**
  * Datos de la tienda. TODO LO MARCADO «EJEMPLO» es contenido de muestra:
  * se reemplaza con los datos reales del cliente (o con lo que entregue el panel).
+ *
+ * Con la tienda conectada, WhatsApp, teléfono, correo, dirección, mapa y redes salen de
+ * «Datos de contacto» del sitio en el panel (lib/cms/contact.ts); lo de aquí es el respaldo.
+ * El horario y los demás textos de las páginas están en lib/cms/sections.ts.
  */
 export const site = {
   name: "Nuevo Mundo Musical",
@@ -21,11 +25,6 @@ export const site = {
     address: "Calle 00 # 00-00",
     city: "Ciudad, Colombia",
     mapsUrl: "https://maps.google.com/?q=Nuevo+Mundo+Musical",
-    hours: [
-      { days: "Lunes a viernes", time: "9:00 a. m. – 6:30 p. m." },
-      { days: "Sábados", time: "9:00 a. m. – 5:00 p. m." },
-      { days: "Domingos y festivos", time: "Cerrado" },
-    ],
   },
 
   // EJEMPLO: dirección del taller para cotizar envíos. En Colombia, Envia pide el código DANE

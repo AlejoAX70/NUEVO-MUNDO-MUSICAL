@@ -10,7 +10,8 @@ import { useCatalog } from "@/components/CatalogProvider";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { formatCOP } from "@/lib/format";
-import { site, whatsappLink } from "@/lib/site";
+import { site } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 
 type Delivery = "envio" | "sede";
 
@@ -19,6 +20,7 @@ export const PENDING_PAYMENT_KEY = "nmm_pending_payment";
 const WOMPI_CHECKOUT_URL = "https://checkout.wompi.co/p/";
 
 export function CheckoutView() {
+  const { whatsappLink, contact } = useSiteContent();
   const { lines, subtotal, workshop, workshopTotal } = useCart();
   const { connected, paymentsEnabled, shippingFlat } = useCatalog();
   const [sending, setSending] = useState(false);
@@ -161,7 +163,7 @@ export function CheckoutView() {
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               {[
                 { id: "envio" as const, Icon: Truck, title: "Envío a domicilio", text: `${site.shipping.days}. ${subtotal >= site.shipping.freeFrom ? "Gratis" : formatCOP(shippingFlat)}` },
-                { id: "sede" as const, Icon: MapPin, title: "Recoger en la sede", text: `${site.store.address}. Sin costo` },
+                { id: "sede" as const, Icon: MapPin, title: "Recoger en la sede", text: `${contact.address}. Sin costo` },
               ].map(({ id, Icon, title, text }) => (
                 <label key={id} className={`flex cursor-pointer gap-4 rounded-3xl border p-5 transition-colors ${delivery === id ? "border-ink bg-cream" : "border-ink/15 hover:border-ink/40"}`}>
                   <input type="radio" name="entrega" checked={delivery === id} onChange={() => setDelivery(id)} className="sr-only" />

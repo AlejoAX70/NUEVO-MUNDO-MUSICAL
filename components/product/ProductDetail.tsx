@@ -17,11 +17,13 @@ import { firstAvailable, type Product } from "@/lib/catalog";
 import { useCatalog } from "@/components/CatalogProvider";
 import { discountPercent, formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
-import { site, whatsappLink } from "@/lib/site";
+import { site } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { useSound } from "@/lib/sound";
 import { canPreamp } from "@/lib/workshop";
 
 export function ProductDetail({ product }: { product: Product }) {
+  const { whatsappLink } = useSiteContent();
   const { add, open } = useCart();
   const { getFamily, getProduct, mics: preampMics, getMic } = useCatalog();
   const { pluck } = useSound();

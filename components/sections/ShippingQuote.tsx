@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Loader2, Plane, Truck } from "lucide-react";
 import { useState } from "react";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { Combobox } from "@/components/ui/Combobox";
 import { Equalizer } from "@/components/ui/Equalizer";
 import { CO_CITIES } from "@/lib/co-cities";
@@ -98,6 +99,7 @@ export function ShippingQuote({ instrument, onChange }: { instrument: string; on
   const national = mode === "nacional";
   const countryInfo = SHIP_COUNTRIES.find((c) => c.code === country)!;
   const from = national ? (CO_CITIES.find((c) => c.dane === city)?.name ?? "") : countryInfo.name;
+  const { contact } = useSiteContent();
   const workshopCity = CO_CITIES.find((c) => c.dane === site.workshopOrigin.city)?.name ?? "Colombia";
 
   const emit = (r: Result, p: { inbound: number; outbound: number }) =>
@@ -172,7 +174,7 @@ export function ShippingQuote({ instrument, onChange }: { instrument: string; on
 
       {mode === "sede" ? (
         <p className="mt-4 rounded-2xl bg-bone p-4 text-sm leading-relaxed text-ink-soft">
-          Lo dejas y lo recoges en {site.store.address}, {site.store.city}. Sin costo de envío.
+          Lo dejas y lo recoges en {[contact.address, contact.city].filter(Boolean).join(", ")}. Sin costo de envío.
         </p>
       ) : (
         <div className="mt-4 grid gap-4 sm:grid-cols-2">

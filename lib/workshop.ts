@@ -1,11 +1,8 @@
-/** Taller: servicios y precios entregados por el cliente. Los pasos siguen siendo de EJEMPLO. */
-export const workshopSteps = [
-  { title: "Pides el servicio aquí", text: "Eliges qué necesita, cómo nos llega y pagas el precio mínimo en la página." },
-  { title: "Lo recibimos y lo revisamos", text: "Lo trae la transportadora o lo dejas en la sede. Un técnico lo diagnostica." },
-  { title: "Si necesita algo más, te cotizamos", text: "Cada trabajo adicional llega como una cotización a tu orden. Tú decides si la aceptas." },
-  { title: "Vuelve a casa sonando bien", text: "Lo probamos, te mandamos el video y sale de regreso. Todo queda en el historial de la orden." },
-];
-
+/**
+ * Taller: servicios y precios entregados por el cliente. De aquí sale lo que se cobra.
+ * Los textos de la página (pasos, encabezados y el nombre y la descripción de cada servicio) se
+ * editan en el panel; su respaldo está en lib/cms/sections.ts (`pasos`, `taller_servicios`…).
+ */
 export interface WorkshopService {
   id: string;
   name: string;

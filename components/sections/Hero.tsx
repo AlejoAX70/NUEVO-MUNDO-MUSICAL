@@ -12,7 +12,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { Plus } from "lucide-react";
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import { InstrumentArt } from "@/components/art/InstrumentArt";
 import { useStage } from "@/components/stage/HeroStage";
 import { Button } from "@/components/ui/Button";
@@ -20,7 +20,7 @@ import { Container } from "@/components/ui/Container";
 import { useCatalog } from "@/components/CatalogProvider";
 import { discountPercent, formatCOP } from "@/lib/format";
 import { EASE } from "@/lib/motion";
-import { site } from "@/lib/site";
+import { useSiteContent } from "@/components/SiteContentProvider";
 import { useSound } from "@/lib/sound";
 
 /* ── Pentagrama que se deja pulsar ─────────────────────────────────────── */
@@ -73,6 +73,10 @@ function Line({ children, i }: { children: React.ReactNode; i: number }) {
  */
 export function Hero() {
   const { families } = useCatalog();
+  const { portada } = useSiteContent().c;
+  // Título del panel: un renglón por línea; lo que va entre asteriscos sale en cursiva con el
+  // subrayado a mano y, en ese mismo renglón, el resto queda solo con el contorno.
+  const titleLines = portada.title.split("\n").map((line) => line.split("*"));
   const TICKER = families.map((f) => f.short);
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -130,6 +134,7 @@ export function Hero() {
   return (
     <section
       ref={ref}
+      data-cms="portada"
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
       className="on-dark relative isolate overflow-hidden bg-night text-bone lg:min-h-[calc(100dvh-104px)]"
@@ -153,7 +158,7 @@ export function Hero() {
 
       {/* Texto vertical en el borde */}
       <span aria-hidden className="absolute left-3 top-1/2 hidden origin-left -translate-y-1/2 -rotate-90 translate-x-3 text-[0.62rem] font-semibold uppercase tracking-[0.5em] text-bone/35 xl:block">
-        Desde {site.foundedYear} · Instrumentos y taller
+        {portada.texto_lateral}
       </span>
 
       <Container className="relative pb-36 pt-12 lg:pb-36 lg:pt-14">
@@ -162,44 +167,56 @@ export function Hero() {
           <motion.div style={{ y: titleY }} className="relative z-10">
             <motion.span initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: EASE }} className="eyebrow on-dark inline-flex items-center gap-3">
               <span className="h-px w-10 bg-brass" />
-              Tienda de instrumentos · Taller propio
+              {portada.eyebrow}
             </motion.span>
 
             <h1 className="mt-6 text-[clamp(2.7rem,5.7vw,5.4rem)] leading-[0.95] lg:whitespace-nowrap font-black tracking-[-0.03em]">
-              <Line i={0}>Tu próximo</Line>
-              <Line i={1}>instrumento</Line>
-              <Line i={2}>
-                <span className="text-transparent [-webkit-text-stroke:1.5px_var(--color-bone)]">ya está</span>{" "}
-                <span className="relative inline-block font-medium italic text-brass-soft">
-                  afinado.
-                  {/* Subrayado a mano, se dibuja al final */}
-                  <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-[0.12em] left-0 h-[0.2em] w-full overflow-visible">
-                    <motion.path
-                      d="M4 14 C 50 2, 90 22, 140 12 S 240 4, 296 13"
-                      fill="none"
-                      stroke="var(--color-brass)"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                      vectorEffect="non-scaling-stroke"
-                      initial={{ pathLength: 0 }}
-                      animate={{ pathLength: 1 }}
-                      transition={{ duration: 0.9, delay: 1.15, ease: EASE }}
-                    />
-                  </svg>
-                </span>
-              </Line>
+              {titleLines.map((parts, l) => (
+                <Line key={l} i={l}>
+                  {parts.length === 1
+                    ? parts[0]
+                    : parts.map((part, i) =>
+                        i % 2 === 0 ? (
+                          part.trim() && (
+                            <Fragment key={i}>
+                              {i > 0 && " "}
+                              <span className="text-transparent [-webkit-text-stroke:1.5px_var(--color-bone)]">{part.trim()}</span>{" "}
+                            </Fragment>
+                          )
+                        ) : (
+                          <span key={i} className="relative inline-block font-medium italic text-brass-soft">
+                            {part}
+                            {/* Subrayado a mano, se dibuja al final */}
+                            <svg aria-hidden viewBox="0 0 300 24" preserveAspectRatio="none" className="absolute -bottom-[0.12em] left-0 h-[0.2em] w-full overflow-visible">
+                              <motion.path
+                                d="M4 14 C 50 2, 90 22, 140 12 S 240 4, 296 13"
+                                fill="none"
+                                stroke="var(--color-brass)"
+                                strokeWidth="5"
+                                strokeLinecap="round"
+                                vectorEffect="non-scaling-stroke"
+                                initial={{ pathLength: 0 }}
+                                animate={{ pathLength: 1 }}
+                                transition={{ duration: 0.9, delay: 1.15, ease: EASE }}
+                              />
+                            </svg>
+                          </span>
+                        )
+                      )}
+                </Line>
+              ))}
             </h1>
 
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.75, ease: EASE }}>
               <p className="mt-9 max-w-md text-lg leading-relaxed text-bone/70">
-                Guitarras, bajos, teclados y percusión que salen revisados de nuestro taller. Te asesora gente que toca, antes y después de comprar.
+                {portada.description}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Button href="/catalogo" variant="brass">
-                  Ver instrumentos
+                  {portada.primary_btn_label}
                 </Button>
                 <Button href="/catalogo?familia=accesorios" variant="outline-light">
-                  Ver accesorios
+                  {portada.secondary_btn_label}
                 </Button>
               </div>
             </motion.div>
@@ -249,7 +266,7 @@ export function Hero() {
                       <path id="hero-seal" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0" />
                     </defs>
                     <text fontSize="7.4" fontWeight="700" textLength="232" lengthAdjust="spacing" fill="currentColor" className="font-sans uppercase">
-                      <textPath href="#hero-seal">Recién llegada · Calibrada en el taller ·</textPath>
+                      <textPath href="#hero-seal">{portada.texto_del_sello}</textPath>
                     </text>
                   </svg>
                   <span className="absolute inset-0 flex items-center justify-center font-serif text-[clamp(1.1rem,2vw,1.7rem)] font-black">{off > 0 ? `−${off}%` : "Nuevo"}</span>
