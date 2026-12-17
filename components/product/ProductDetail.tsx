@@ -311,7 +311,7 @@ export function ProductDetail({ product }: { product: Product }) {
             <Reveal>
               <span className="eyebrow">Cómo suena y cómo se siente</span>
               <h2 className="mt-3 text-3xl font-semibold">Descripción</h2>
-              {product.description && <p className="mt-5 text-lg leading-relaxed text-ink-soft">{product.description}</p>}
+              {product.description && <p className="mt-5 whitespace-pre-line text-lg leading-relaxed text-ink-soft">{product.description}</p>}
 
               {product.includes.length > 0 && (
                 <>

@@ -16,6 +16,9 @@ export interface ApiVariant {
 export interface ApiProduct {
   id: string;
   name: string;
+  /** Descripción y ficha técnica escritas en el panel (un backend anterior no las envía). */
+  description?: string | null;
+  specs?: { label: string; value: string }[];
   category: { id: string; name: string } | null;
   subcategory: { id: string; name: string } | null;
   images: { primary: string; images: { url: string; sortOrder: number }[] };

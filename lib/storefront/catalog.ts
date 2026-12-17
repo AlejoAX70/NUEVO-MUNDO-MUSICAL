@@ -46,9 +46,9 @@ export const slugify = (s: string) =>
 
 /**
  * El backend guarda lo comercial (nombre, precio, existencias, variantes, categoría, fotos).
- * Lo editorial (descripción, ficha técnica, qué incluye, ilustración) aún no tiene campo allá:
- * si el producto del panel se llama igual que uno de `lib/catalog.ts` se toma de ahí; si no,
- * la ficha sale sin esos bloques.
+ * La descripción y la ficha técnica se escriben en el panel («Productos» → paso básico); si están
+ * vacías y el producto se llama igual que uno de `lib/catalog.ts`, se toma el texto de ejemplo de ahí.
+ * Qué incluye y la ilustración siguen saliendo solo del repo, por nombre.
  */
 const editorialByName = new Map(localProducts.map((p) => [p.name.trim().toLowerCase(), p]));
 const familyByName = new Map(localFamilies.map((f) => [f.label.trim().toLowerCase(), f]));
@@ -137,8 +137,9 @@ function mapProduct(p: ApiProduct, families: Family[], taken: Set<string>): Prod
     photos: productPhotos(p),
     variants: variants.length ? variants : [{ id: "sin-variante", name: "Único", hex, stock: 0 }],
     blurb: ed?.blurb ?? "",
-    description: ed?.description ?? "",
-    specs: ed?.specs ?? [],
+    // Lo escrito en el panel manda; si está vacío queda el texto de ejemplo del repo (por nombre).
+    description: p.description?.trim() || ed?.description || "",
+    specs: p.specs?.length ? p.specs.map((s): [string, string] => [s.label, s.value]) : (ed?.specs ?? []),
     includes: ed?.includes ?? [],
     complements: ed?.complements ?? [],
     warrantyMonths: ed?.warrantyMonths ?? 0,
