@@ -23,9 +23,10 @@ import { useSound } from "@/lib/sound";
 import { canPreamp } from "@/lib/workshop";
 
 export function ProductDetail({ product }: { product: Product }) {
-  const { whatsappLink } = useSiteContent();
+  const { whatsappLink, c } = useSiteContent();
+  const info = c.ficha_producto;
   const { add, open } = useCart();
-  const { getFamily, getProduct, mics: preampMics, getMic } = useCatalog();
+  const { getFamily, getProduct, mics: preampMics, getMic, shippingFlat } = useCatalog();
   const { pluck } = useSound();
   const reduce = useReducedMotion();
   const [variantId, setVariantId] = useState(firstAvailable(product).id);
@@ -263,27 +264,27 @@ export function ProductDetail({ product }: { product: Product }) {
                 <MessageCircle className="size-4" /> Pregúntale a un músico por WhatsApp
               </a>
 
-              <ul className="mt-7 space-y-3 rounded-3xl bg-cream p-5 text-sm">
+              <ul data-cms="ficha_producto" className="mt-7 space-y-3 rounded-3xl bg-cream p-5 text-sm">
                 <li className="flex gap-3">
                   <Truck className="mt-0.5 size-4 shrink-0 text-brass-deep" />
                   <span>
-                    {product.price >= site.shipping.freeFrom ? <strong className="font-semibold">Envío gratis</strong> : <>Envío por {formatCOP(site.shipping.flat)}</>} a todo el país, en {site.shipping.days}.
+                    {product.price >= site.shipping.freeFrom ? info.envio_gratis : info.envio.replaceAll("{costo}", formatCOP(shippingFlat))}
                   </span>
                 </li>
                 <li className="flex gap-3">
                   <MapPin className="mt-0.5 size-4 shrink-0 text-brass-deep" />
-                  <span>{soldOut ? "Recogida en la sede cuando vuelva a haber." : "Recógelo hoy en la sede, sin costo."}</span>
+                  <span>{soldOut ? info.recogida_agotado : info.recogida}</span>
                 </li>
                 <li className="flex gap-3">
                   <ReceiptText className="mt-0.5 size-4 shrink-0 text-brass-deep" />
-                  <span>Expedimos factura electrónica con tus datos.</span>
+                  <span>{info.factura}</span>
                 </li>
                 <li className="flex gap-3">
                   <CreditCard className="mt-0.5 size-4 shrink-0 text-brass-deep" />
                   <span>
-                    ¿A crédito? Lo tramitamos con Addi{" "}
+                    {info.credito}{" "}
                     <a href={whatsappLink(`Hola, quiero comprar ${product.name} (ref. ${product.ref}) a crédito con Addi.`)} target="_blank" rel="noopener noreferrer" className="font-semibold underline decoration-brass decoration-2 underline-offset-4 hover:text-brass-deep">
-                      por WhatsApp
+                      {info.credito_enlace}
                     </a>
                     .
                   </span>

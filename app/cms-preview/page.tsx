@@ -12,6 +12,8 @@ import { NosotrosView } from "@/components/views/NosotrosView";
 import { TallerView } from "@/components/views/TallerView";
 import { loadDraftTexts, type SiteTexts } from "@/lib/cms/load";
 import { STORE_VIEWS, type StoreView } from "@/lib/cms/sections";
+import { ProductDetail } from "@/components/product/ProductDetail";
+import { site } from "@/lib/site";
 import { loadCatalog } from "@/lib/storefront/catalog";
 import { storefrontConnected } from "@/lib/storefront/server";
 
@@ -45,16 +47,21 @@ export default async function CmsPreviewPage({ searchParams }: { searchParams: P
   }
 
   const view: StoreView = STORE_VIEWS.find((v) => v.id === pagina)?.id ?? "inicio";
+  // Ficha de muestra: un producto con existencias y envío con costo, para que se vea ese texto
+  const catalog = view === "inicio" || view === "producto" ? (await loadCatalog()).products : [];
+  const inStock = catalog.filter((p) => p.variants.some((v) => v.stock > 0));
+  const sample = inStock.find((p) => p.price < site.shipping.freeFrom) ?? inStock[0] ?? catalog[0];
   return (
     <SiteContentProvider content={texts.content} contact={texts.contact}>
       <Navbar />
       <main id="contenido">
-        {view === "inicio" && <HomeView texts={texts} products={(await loadCatalog()).products} dock={false} />}
+        {view === "inicio" && <HomeView texts={texts} products={catalog} dock={false} />}
         {view === "taller" && <TallerView texts={texts} />}
         {view === "nosotros" && <NosotrosView texts={texts} />}
         {view === "ayuda" && <AyudaView texts={texts} />}
         {view === "contacto" && <ContactoView texts={texts} />}
         {view === "guitarra" && <GuitarraDelCerroView texts={texts} />}
+        {view === "producto" && (sample ? <ProductDetail key={sample.slug} product={sample} /> : <Notice>Aún no hay productos en el catálogo para mostrar una ficha.</Notice>)}
       </main>
       <Footer c={texts.content} contact={texts.contact} />
       <CmsEditBridge sections={texts.placed} view={view} token={token} />

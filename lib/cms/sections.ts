@@ -20,7 +20,7 @@
 export type CmsSectionType = "CUSTOM" | "CARDS" | "CTA" | "TEXT_BLOCK" | "CONTACT";
 
 /** Páginas de la tienda donde aparece una sección (la primera es a la que salta el editor). */
-export type StoreView = "inicio" | "taller" | "nosotros" | "ayuda" | "contacto" | "guitarra";
+export type StoreView = "inicio" | "taller" | "nosotros" | "ayuda" | "contacto" | "guitarra" | "producto";
 
 export const STORE_VIEWS: { id: StoreView; label: string; path: string }[] = [
   { id: "inicio", label: "Inicio", path: "/" },
@@ -29,6 +29,8 @@ export const STORE_VIEWS: { id: StoreView; label: string; path: string }[] = [
   { id: "ayuda", label: "Ayuda", path: "/ayuda" },
   { id: "contacto", label: "Contacto", path: "/contacto" },
   { id: "guitarra", label: "Guitarra del Cerro", path: "/guitarra-del-cerro" },
+  // En la vista previa se muestra un producto de muestra del catálogo
+  { id: "producto", label: "Ficha de producto", path: "/catalogo" },
 ];
 
 /** Slug de la página del CMS que guarda todas las secciones (la única que el editor visual muestra). */
@@ -41,6 +43,18 @@ export const DEFAULT_CONTENT = {
   /* ── En todas las páginas ───────────────────────────────────────────── */
   franja: {
     paragraphs: [`Envío gratis desde $${NBSP}300.000`, "Cada instrumento sale revisado de nuestro taller", "Recoge en la sede sin costo"],
+  },
+
+  /* ── Ficha de cada producto: recuadro de envío, recogida, factura y crédito ── */
+  ficha_producto: {
+    // {costo} = lo que cuesta hoy el envío (precio del producto «Envío a domicilio» del panel)
+    envio: "Envío por {costo} a todo el país, en 2 a 5 días hábiles.",
+    envio_gratis: "Envío gratis a todo el país, en 2 a 5 días hábiles.",
+    recogida: "Recógelo hoy en la sede, sin costo.",
+    recogida_agotado: "Recogida en la sede cuando vuelva a haber.",
+    factura: "Expedimos factura electrónica con tus datos.",
+    credito: "¿A crédito? Lo tramitamos con Addi",
+    credito_enlace: "por WhatsApp",
   },
 
   /* ── Inicio ─────────────────────────────────────────────────────────── */
@@ -313,6 +327,7 @@ export const SECTION_META: { key: SectionKey; label: string; type: CmsSectionTyp
   { key: "contacto_encabezado", label: "Contacto · Encabezado", type: "CARDS", views: ["contacto"] },
   { key: "contacto_formulario", label: "Contacto · Formulario", type: "CONTACT", views: ["contacto"] },
   { key: "guitarra", label: "Guitarra del Cerro", type: "CUSTOM", views: ["guitarra"] },
+  { key: "ficha_producto", label: "Ficha de producto · Envío, factura y crédito", type: "CUSTOM", views: ["producto"] },
   { key: "pie", label: "Pie de página", type: "CUSTOM", views: ["inicio", "taller", "nosotros", "ayuda", "contacto", "guitarra"] },
 ];
 
